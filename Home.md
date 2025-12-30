@@ -105,6 +105,3 @@
 - [Backend Wiki 바로가기](./Backend-Wiki)
 - [AI Wiki 바로가기](./AI-Wiki)
 - [Cloud Wiki 바로가기](./Cloud-Wiki)
-
-> 위 링크는 **GitHub Wiki 페이지 제목(슬러그)** 에 따라 달라집니다.
-> 실제 위키 페이지 제목이 다르면, 페이지 제목을 알려주면 정확한 링크로 바꿔드릴게요.
