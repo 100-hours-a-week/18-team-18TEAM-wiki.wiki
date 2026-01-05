@@ -107,7 +107,7 @@
 ---
 
 ## 📑 API 명세서
-- [Google Sheet](#https://docs.google.com/spreadsheets/d/1sQ5YQD2OJ2njCvVMVQhP2F8MNbLVkFZKdvzIqh84rAI/edit?usp=sharing)
+- [Google Sheet](# https://docs.google.com/spreadsheets/d/1sQ5YQD2OJ2njCvVMVQhP2F8MNbLVkFZKdvzIqh84rAI/edit?usp=sharing)
 
 ---
 
