@@ -1,5 +1,5 @@
 ## 📌 주요 문서
-- [Home](Wiki)
+- [Home](wiki)
 
 ## 📖 Wiki 홈
 - [AI Wiki](./AI-Wiki)
