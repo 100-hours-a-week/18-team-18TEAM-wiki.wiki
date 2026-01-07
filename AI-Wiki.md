@@ -251,12 +251,29 @@ vectorDB: FAISS 라이브러리 사용
 
 | Field | Type | Required | Description |
 |------|------|----------|-------------|
-| embedded_text | string | Yes | Normalize text |
+| embedding | array[number] | Yes | Embedding vector representation of input text |
 
 ### Input Example
 
+```json
+{
+  "search": "프론트엔드 잘 하는 사람"
+}
+```
+
 ### Output Example
 
+```json
+{
+  "embedding": [
+    0.0213,
+    -0.1145,
+    0.3391,
+    0.0087,
+    -0.5521
+  ]
+}
+```
 
 ## 1-2. POST /vector
 ### Function
@@ -264,3 +281,53 @@ vectorDB: FAISS 라이브러리 사용
 - Vector DB에 저장된 벡터들과 유사도 비교 수행
 - 가장 유사한 문서 또는 데이터 반환
 
+### Input 스키마
+
+| Field | Type | Required | Description |
+|------|------|----------|-------------|
+| embedded_text | integer | Yes | OCR extracted raw text |
+
+### Output 스키마 
+
+| Field | Type | Required | Description |
+|------|------|----------|-------------|
+| results | array | Yes | Similarity search results |
+
+### Input Example
+
+```json
+{
+  "embedding": [
+    0.0213,
+    -0.1145,
+    0.3391,
+    0.0087,
+    -0.5521
+  ],
+  "top_k": 3
+}
+```
+
+### Output Example
+
+```json
+{
+  "results": [
+    {
+      "id": "doc_001",
+      "score": 0.92,
+      "text": "프론트엔드 개발 경험이 풍부한 지원자"
+    },
+    {
+      "id": "doc_014",
+      "score": 0.87,
+      "text": "React와 TypeScript 기반 웹 서비스 개발자"
+    },
+    {
+      "id": "doc_032",
+      "score": 0.81,
+      "text": "UI/UX 개선 경험이 있는 프론트엔드 엔지니어"
+    }
+  ]
+}
+```
