@@ -274,7 +274,7 @@ jobs:
             \"content\": \"🚨 **Frontend CI 실패**\\n브랜치: `${{ github.ref_name }}`\\n커밋: `${{ github.sha }}`\\n작성자: `${{ github.actor }}`\\n🔗 https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}\"
           }" \
           $DISCORD_WEBHOOK_URL
-
+```
 
 <br>
 <br>
@@ -296,17 +296,124 @@ jobs:
     - JaCoCo 리포트를 통해 커버리지를 가시적으로 확인하는 데 중점을 두고, CI 파이프라인의 실패 조건으로는 사용하지 않음
     - 향후 서비스가 MVP 단계를 지나 안정화 단계에 진입할 경우, 커버리지 기준을 명시적으로 설정하여 점진적으로 적용 범위를 확장하고, 품질 관리 수준을 강화할 계획
 
+<br>
+
 **산출물 저장**
 
 - 프론트엔드와 동일
 - 테스트를 통과한 경우에만 Spring Boot 애플리케이션을 빌드하여 JAR 파일을 생성
 - 생성된 빌드 산출물(JAR)은 S3에 브랜치 및 커밋 단위로 저장하여, 빌드 결과의 추적성과 재사용성을 확보
 
+<br>
+
 **오류**
 
 - 프론트엔드와 동일
 - CI 실행 시, 실패 정보는 Discord 채널로 자동 전송
 
-### **도구**
+<br>
 
+### **도구**
 JUnit5, JaCoCo, Gradle, GitHub Actions, AWS S3, Discord Webhook
+
+<br>
+<br>
+
+## 단계
+| **단계** | **단계명** | **사용 도구** | **설명** | **실패 조건** |
+| --- | --- | --- | --- | --- |
+| 1 | 코드 체크아웃 | actions/checkout | Runner에 백엔드 소스 코드 체크아웃 | checkout 실패 |
+| 2 | JDK 설정 | actions/setup-java | Java 21 실행 환경 구성 | JDK 설치 실패 |
+| 3 | 환경 변수 주입 | bash + GITHUB_ENV | 브랜치별(dev/prod) Spring Profile 주입 | 프로파일 미설정 |
+| 4 | Gradle 권한 설정 | chmod | gradlew 실행 권한 부여 | 권한 설정 실패 |
+| 5 | 테스트 | Gradle test | 단위 테스트 실행을 통한 기능 검증 | 테스트 실패 |
+| 6 | 빌드 | Gradle build | Spring Boot JAR 빌드 | 빌드 실패 |
+| 7 | 산출물 업로드 | AWS S3 | JAR 파일을 커밋 단위로 S3 저장 | 업로드 실패 |
+| 8 | 실패 알림 | Discord Webhook | CI 실패 시 Discord 알림 전송 | Webhook 실패 |
+
+<br>
+<br>
+
+## 스크립트
+**위치 : .github/workflows/backend-ci.yml**
+<br>
+```yaml
+name: Backend CI
+
+on:
+  pull_request:
+    branches: [dev, main]
+  push:
+    branches: [dev, main]
+
+jobs:
+  backend-ci:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: 21
+          cache: gradle
+
+      - name: Set env for dev
+        if: github.ref == 'refs/heads/dev' || github.base_ref == 'dev'
+        run: |
+          echo "SPRING_PROFILES_ACTIVE=dev" >> $GITHUB_ENV
+
+      - name: Set env for prod
+        if: github.ref == 'refs/heads/main' || github.base_ref == 'main'
+        run: |
+          echo "SPRING_PROFILES_ACTIVE=prod" >> $GITHUB_ENV
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      - name: Run tests
+        run: ./gradlew test
+
+      - name: Build JAR
+        run: ./gradlew build -x test
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ap-northeast-2
+
+      - name: Upload JAR to S3
+        run: |
+          aws s3 cp build/libs/*.jar \
+          s3://backend-artifacts/${{ github.ref_name }}/${{ github.sha }}/app.jar
+
+      - name: Notify Discord on failure
+        if: failure()
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: |
+          curl -H "Content-Type: application/json" \
+          -d "{
+            \"content\": \"🚨 **Backend CI 실패**\\n브랜치: `${{ github.ref_name }}`\\n커밋: `${{ github.sha }}`\\n작성자: `${{ github.actor }}`\\n🔗 https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}\"
+          }" \
+          $DISCORD_WEBHOOK_URL
+```
+
+<br>
+<br>
+
+## CI 결과 활용 방안
+
+1. **실패 시 알림 (Discord 연동)**
+- CI 파이프라인 실행 중 테스트 실패, 정적 분석 오류, 빌드 실패 등이 발생할 경우, 해당 결과를 Discord Webhook을 통해 지정된 채널로 자동 전송
+- 팀 단위로 실시간 공유하여 빠른 대응이 가능하도록 운영
+- 알림에는 실패한 단계, 브랜치, 커밋 정보가 포함되어있어, 문제 발생 지점을 빠르게 파악할 수 있음
+
+2. **산출물 추적 및 이력 관리**
+- CI 성공 시 생성된 빌드 산출물을 브랜치 및 커밋 단위로 저장하여, 특정 시점의 빌드 결과를 명확히 추적 가능하도록 구성
+- 이를 통해 배포 시점의 산출물 식별, 문제 발생 시 원인 커밋 추적 등 운영 단계에서의 활용도를 높임
