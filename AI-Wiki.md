@@ -2,35 +2,32 @@
 -----------
 ## 1. 모델 api 설계
 
-사용 ocr 모델: gpt vision
- 
-ocr 구조: data preprocessing - gpt vision - text normalization - llm(with vllm) -> json 형태의 데이터 출력
+사용 ocr 모델: vlm (모델은 미정)
 
 | API Name | Endpoint | Method | Input | Output |
 |--------|----------|--------|-------|--------|
-| data preprocessing | `/preprocess` | POST | Image | Image |
-| Vision OCR API | `/vision` | POST | Image | OCR Text |
-| Text Normalize API | `/norm` | POST | OCR Text | Normalized Text |
-| LLM API | `/text` | POST | Normalized Text | Structured JSON |
+| Preprocessing API | `/preprocess` | POST | Image | Image |
+| OCR API | `/vlm` | POST | Image | text |
 
-## POST /preprocess
+## 1-1. POST /preprocess
 ### Function
-- 이미지를 입력받아 OCR 모델로 넘기기 전에 전처리 수행
-- 배경과 이미지 분리, 이미지 노이즈 제거
-- 전처리 수행 결과 이미지 반환
+- 입력받은 이미지의 빛 밝기, 배경 제거 등 전처리를 수행하여 깨끗한 이미지 반환
 
 ### Input 스키마
+
 | Field | Type | Required | Description |
 |------|------|----------|-------------|
 | image | string | Yes | Base64 encoded image data |
 
 ### Output 스키마
+
 | Field | Type | Required | Description |
 |------|------|----------|-------------|
 | image | string | Yes | Base64 encoded image data |
-| preprocess_steps | array | No | List of applied preprocessing steps |
+| image | string | Yes | Base64 encoded preprocessed image data |
 
 ### Input Example
+
 ```json
 {
   "image": "iVBORw0KGgoAAAANSUhEUgAA..."
@@ -38,49 +35,6 @@ ocr 구조: data preprocessing - gpt vision - text normalization - llm(with vllm
 ```
 
 ### Output Example
-```json
-{
-  "image": "iVBORw0KGgoAAAANSUhEUgAA...processed",
-  "preprocess_steps": [
-    {
-      "name": "grayscale",
-      "enabled": true
-    },
-    {
-      "name": "noise_reduction",
-      "enabled": true
-    },
-    {
-      "name": "binarization",
-      "enabled": true
-    },
-    {
-      "name": "resize",
-      "enabled": false
-    }
-  ]
-}
-```
-
-## POST /vision
-### Function
-- 전처리를 수행한 이미지 입력을 받아 OCR 수행
-- GPT Vision 모델로 이미지 내 텍스트 추출
-- OCR 원본 텍스트 결과 반환
-
-### Input 스키마
-| Field | Type | Required | Description |
-|------|------|----------|-------------|
-| image | string | Yes | Base64 encoded processed image data |
-
-### Output 스키마
-| Field | Type | Required | Description |
-|------|------|----------|-------------|
-| image | string | Yes | Base64 encoded image data |
-| raw_text | string | Yes | OCR extracted raw text |
-| blocks | array | No | OCR text blocks |
-
-### Input Example
 
 ```json
 {
@@ -88,106 +42,30 @@ ocr 구조: data preprocessing - gpt vision - text normalization - llm(with vllm
 }
 ```
 
-### Output Example
-
-```json
-{
-  "raw_text": "홍길동\nhong@example.com\n010-1234-5678\n1577-3456",
-  "blocks": [
-    {
-      "type": "name",
-      "content": "홍길동"
-    },
-    {
-      "type": "email",
-      "content": "hong@example.com"
-    },
-    {
-      "type": "phone",
-      "content": "010-1234-5678"
-    },
-    {
-      "type": "office_num",
-      "content": "1577-3456"
-    }
-  ]
-}
-```
-
-## POST /norm (out)
+## 1-2. POST /vlm
 ### Function
-- OCR 결과 텍스트 정규화
-- 불필요한 노이즈 제거 (우리 서비스에서 추출하는 내용은 이름, 이메일, 휴대전화, 회사전화인데 이 이외의 내용이 들어오면 제거,, llm단위에서 충분히 가능할,,듯요)
-- 공백 및 줄바꿈 정리
-- 이메일, 전화번호 패턴 추출
-- LLM 처리에 적합한 텍스트 생성
-
-### Input 스키마
-| Field | Type | Required | Description |
-|------|------|----------|-------------|
-| raw_text | string | Yes | OCR extracted raw text |
-| norm_text | string | Yes | Normalize text |
-
-### Output 스키마
-
-| Field | Type | Required | Description |
-|------|------|----------|-------------|
-| raw_text | string | Yes | OCR extracted raw text |
-| norm_text | string | Yes | Normalize text |
-| metadata | array[string] | No | Normalize text blocks |
-
-### Input Example
-
-```json
-{
-  "raw_text": "홍길동\nhong@example.com\n010-1234-5678\n1577-3456"
-}
-```
-
-### Output Example
-
-```json
-  {
-  "normalized_text": "홍길동\nhong@example.com\n010-1234-5678\n1577-3456",
-  "metadata": {
-    "emails": ["hong@example.com"],
-        "phones": [
-      {
-        "number": "010-1234-5678",
-        "type": "mobile"
-      },
-      {
-        "number": "1577-3456",
-        "type": "company"
-      }
-    ]
-  }
-}
-```
-
-## POST /text
-### Function
-- 정제된 텍스트 기반 의미 추출
-- vLLM 기반 LLM 추론 수행
-- 이름, 이메일, 전화번호 JSON 구조화
+- 이미지를 입력 받아 ocr로 텍스트 검출
 
 ### Input 스키마
 
 | Field | Type | Required | Description |
 |------|------|----------|-------------|
-| norm_text | string | Yes | Normalize text |
+| image | string | Yes | Base64 encoded image data |
 
 ### Output 스키마
 
 | Field | Type | Required | Description |
 |------|------|----------|-------------|
-| Structured JSON | string | Yes | Normalize text |
+| name | string | No | Detected person name |
+| email | string | No | Detected email address |
+| mobile_phone | string | No | Detected mobile phone number |
+| landline_phone | string | No | Detected landline (company) phone number |
 
 ### Input Example
 
 ```json
 {
-  "text": "홍길동\nhong@example.com\n010-1234-5678\n1577-3456"
+  "image": "iVBORw0KGgoAAAANSUhEUgAA..."
 }
 ```
 
@@ -195,12 +73,21 @@ ocr 구조: data preprocessing - gpt vision - text normalization - llm(with vllm
 
 ```json
 {
+  "is_business_card": true,
+  "confidence": 0.93, # true, false에 대한 신뢰도
   "name": "홍길동",
   "email": "hong@example.com",
-  "phone": "010-1234-5678"
-  "office_num" : "1577-3456"
+  "mobile_phone": "010-1234-5678",
+  "landline_phone": "1577-3456"
 }
 ```
+
+### API가 서비스 전체 구조에서 차지하는 역할과 연동 관계
+
+Client
+ → Preprocess API
+ → VLM API
+ → JSON Output
 
 ------------
 
@@ -233,7 +120,9 @@ vectorDB: FAISS 라이브러리 사용
 | API Name | Endpoint | Method | Input | Output |
 |--------|----------|--------|-------|--------|
 | Embedding API | `/embedding` | POST | Text | Vector |
-| Vector Search API | `/vector` | POST | Vector | Search Result |
+| Vector Search API | `/vector/search` | POST | Vector | Search Result |
+| Vector Upsert API | `/vector/upsert` | POST | Vector + Metadata | Status |
+| Vector Delete API | `/vector/delete` | DELETE | Document ID | Status |
 
 ## 1-1. POST /embedding
 ### Function
@@ -257,7 +146,7 @@ vectorDB: FAISS 라이브러리 사용
 
 ```json
 {
-  "search": "프론트엔드 잘 하는 사람"
+  "raw_text": "프론트엔드 잘 하는 사람"
 }
 ```
 
@@ -285,25 +174,23 @@ vectorDB: FAISS 라이브러리 사용
 
 | Field | Type | Required | Description |
 |------|------|----------|-------------|
-| embedded_text | integer | Yes | OCR extracted raw text |
+| embedding | array[number] | Yes | Query embedding vector |
+| top_k | integer | No | Number of search results (default: 5) | # top-5에 드는 후보를 선정하겠다.
 
 ### Output 스키마 
 
-| Field | Type | Required | Description |
-|------|------|----------|-------------|
-| results | array | Yes | Similarity search results |
+| Field | Type | Description |
+|------|------|-------------|
+| id | string | Vector document ID |
+| score | number | Similarity score |
+| text | string | Original stored text |
+| metadata | object | Associated metadata |
 
 ### Input Example
 
 ```json
 {
-  "embedding": [
-    0.0213,
-    -0.1145,
-    0.3391,
-    0.0087,
-    -0.5521
-  ],
+  "embedding": [0.0213, -0.1145, 0.3391, 0.0087],
   "top_k": 3
 }
 ```
@@ -316,17 +203,10 @@ vectorDB: FAISS 라이브러리 사용
     {
       "id": "doc_001",
       "score": 0.92,
-      "text": "프론트엔드 개발 경험이 풍부한 지원자"
-    },
-    {
-      "id": "doc_014",
-      "score": 0.87,
-      "text": "React와 TypeScript 기반 웹 서비스 개발자"
-    },
-    {
-      "id": "doc_032",
-      "score": 0.81,
-      "text": "UI/UX 개선 경험이 있는 프론트엔드 엔지니어"
+      "text": "프론트엔드 개발 경험이 풍부한 지원자",
+      "metadata": {
+        "source": "resume"
+      }
     }
   ]
 }
