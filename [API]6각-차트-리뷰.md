@@ -5,11 +5,11 @@
 * **인증 방식**: Bearer Token (JWT)
 
 ### API 서비스 전체 구조
-
+```mermaid
 flowchart TD
     FE[Frontend]
     SB[Spring Backend]
-    FA[FastAPI<br/>(Analysis Service)]
+    FA[FastAPI]
     GIT[GitHub API]
     DB[Analysis Job DB]
 
@@ -23,12 +23,12 @@ flowchart TD
     FA -->|분석 결과 저장| DB
 
     FE -->|결과 조회 요청| SB
-    SB -->|GET /v1/hex/analyze/{job_id}| FA
+    SB -->|GET /v1/hex/analyze/<job_id>| FA
     FA -->|결과 조회| DB
     FA -->|6각차트 점수 & 해석 반환| SB
     SB -->|응답| FE
 
-
+```
 ---
 
 ##  분석 작업 생성 (비동기)
