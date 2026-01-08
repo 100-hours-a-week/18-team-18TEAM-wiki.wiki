@@ -13,7 +13,7 @@
 
 ### Docs
 - [API 명세서](https://docs.google.com/spreadsheets/d/1sQ5YQD2OJ2njCvVMVQhP2F8MNbLVkFZKdvzIqh84rAI/edit?usp=sharing)
-- [ERD](https://www.erdcloud.com/d/DFWBZMqmoXKppsS9M)
+- [ERD](https://www.erdcloud.com/d/WQz8csSSN3qhmBWiE)
 - [TC, TS](https://docs.google.com/spreadsheets/d/13imHLDwHSW0rvWuPFUhe0IYxDhqhJgaqx4LJClrWiJw/edit?usp=sharing)
 
 ### Figma
