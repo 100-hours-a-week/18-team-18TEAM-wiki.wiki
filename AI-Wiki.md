@@ -108,6 +108,7 @@ Client
 ### 3-3. 모듈 간 인터페이스 설계 내용
 
 -------------------
+</details>
 
 <details>
 <summary>📌 자연어 검색 과제 1번 </summary>
@@ -217,3 +218,4 @@ vectorDB: FAISS 라이브러리 사용
   ]
 }
 ```
+</details>
