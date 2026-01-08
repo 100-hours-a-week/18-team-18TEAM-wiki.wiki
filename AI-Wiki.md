@@ -1,6 +1,6 @@
 # CARO AI-WIKI
 
-- **Repo**: (링크)
+- [**Repo**](https://github.com/100-hours-a-week/18-team-18TEAM-ai)
 
 ---
 ## 1. API 설계
