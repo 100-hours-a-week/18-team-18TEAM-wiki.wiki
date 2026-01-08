@@ -1,3 +1,11 @@
+# CARO AI-WIKI
+
+- **Repo**: (링크)
+
+---
+
+[1. API 설계](url)
+
 <details>
 <summary>📌 OCR </summary>
 
