@@ -1,5 +1,5 @@
 <details>
-<summary>📌 OCR 과제 1번 </summary>
+<summary>📌 OCR </summary>
 
 # ocr
 -----------
@@ -111,7 +111,7 @@ Client
 </details>
 
 <details>
-<summary>📌 자연어 검색 과제 1번 </summary>
+<summary>📌 자연어 </summary>
 
 # 자연어 검색
 -----------
