@@ -3,8 +3,11 @@
 - **Repo**: (링크)
 
 ---
-
-[1. API 설계](url)
+## 1. API 설계
+[명함 생성](url)  
+[6각 차트 리뷰](url)  
+[OCR 명함 스캔](url)  
+[자연어 검색](url)  
 
 <details>
 <summary>📌 OCR </summary>
