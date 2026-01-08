@@ -156,6 +156,7 @@ POST /v1/hex/analyze
 | `description` | String | X | 내용 |
 | `award_date` | String (YYYY-MM-DD) | O | 수상 일자 |
 
+---
 </details>
 
 
