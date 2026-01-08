@@ -4,7 +4,7 @@
 
 ---
 ## 1. API 설계
-[명함 생성](url)  
+[명함 생성](https://github.com/100-hours-a-week/18-team-18TEAM-wiki/wiki/%5BAPI%5D%EB%AA%85%ED%95%A8%EC%83%9D%EC%84%B1)  
 [6각 차트 리뷰](url)  
 [OCR 명함 스캔](url)  
 [자연어 검색](url)  
