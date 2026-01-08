@@ -1,5 +1,3 @@
-<details>
-<summary>📌 OCR </summary>
 
 # ocr
 -----------
@@ -108,5 +106,4 @@ Client
 ### 3-3. 모듈 간 인터페이스 설계 내용
 
 -------------------
-</details>
 
