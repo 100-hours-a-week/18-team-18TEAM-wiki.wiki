@@ -12,6 +12,8 @@
 ## 2. 모델 추론 성능 최적화
 
 ## 3. 서비스 아키텍처 모듈화(임시)
+[각 모듈의 책임과 기능에 대한 설명]()
+[모듈화로 기대되는 효과와 장점 & 팀의 서비스 시나리오에 부합한 근거](https://github.com/100-hours-a-week/18-team-18TEAM-wiki/wiki/%5BAI%5D-%EB%AA%A8%EB%93%88%ED%99%94%EB%A1%9C-%EA%B8%B0%EB%8C%80%EB%90%98%EB%8A%94-%ED%9A%A8%EA%B3%BC%EC%99%80-%EC%9E%A5%EC%A0%90-%EA%B7%B8%EB%A6%AC%EA%B3%A0-%ED%8C%80%EC%9D%98-%EC%84%9C%EB%B9%84%EC%8A%A4-%EC%8B%9C%EB%82%98%EB%A6%AC%EC%98%A4%EC%97%90-%EC%99%9C-%EB%B6%80%ED%95%A9%ED%95%9C-%EA%B7%BC%EA%B1%B0)
 ```mermaid
 flowchart LR
 
