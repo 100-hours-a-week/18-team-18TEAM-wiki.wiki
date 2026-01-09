@@ -118,7 +118,8 @@ deploy |
 <br />
 
 ## ERD
-> https://www.erdcloud.com/d/WQz8csSSN3qhmBWiE
+> [CARO ERD](https://www.erdcloud.com/d/WQz8csSSN3qhmBWiE)<br/>
+- [테이블 정의서](https://living-edge-c5a.notion.site/CARO-2e0ee3562b5b80d6b37ece1fedf142e6)
 
 <br />
 
