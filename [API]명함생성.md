@@ -6,27 +6,37 @@
 
 ## API 서비스 전체 구조
 ```mermaid
-flowchart TD
-    FE[Frontend]
-    SB[Spring Backend]
-    FA[FastAPI]
-    DB[Card Generation Job DB]
-    S3[AWS S3]
+sequenceDiagram
+    participant FE as Frontend
+    participant SB as Spring Backend
+    participant FA as FastAPI
+    participant DB as Card Generation Job DB
+    participant S3 as AWS S3
+    participant Model as AI Model
 
-    FE -->|명함 생성 요청| SB
-    SB -->|POST /v1/card/generate| FA
+    %% 명함 생성 요청
+    FE ->> SB: 명함 생성 요청
+    SB ->> FA: POST /v1/card/generate
 
-    FA -->|Job 생성| DB
-    FA -->|AI 레이아웃 해석<br/>명함 이미지 생성| 모델
-    모델 -->|AI 레이아웃 해석<br/>명함 이미지 생성| FA
-    FA -->|이미지 업로드| S3
-    FA -->|S3 이미지 URL 저장| DB
+    %% Job 생성
+    FA ->> DB: Job 생성 (status=PROCESSING)
 
-    FE -->|결과 조회 요청| SB
-    SB -->|GET /v1/card/generate/<job_id>| FA
-    FA -->|Job 결과 조회| DB
-    FA -->|이미지 URL 반환| SB
-    SB -->|응답| FE
+    %% AI 처리
+    FA ->> Model: AI 레이아웃 해석 및 이미지 생성
+    Model -->> FA: 생성된 명함 이미지
+
+    %% S3 업로드 및 결과 저장
+    FA ->> S3: 이미지 업로드
+    S3 -->> FA: image_url
+    FA ->> DB: image_url 저장 및 status=COMPLETED
+
+    %% 결과 조회
+    FE ->> SB: 결과 조회 요청 (job_id)
+    SB ->> FA: GET /v1/card/generate/{job_id}
+    FA ->> DB: Job 결과 조회
+    DB -->> FA: image_url
+    FA -->> SB: image_url 반환
+    SB -->> FE: 응답
 ```
 ---
 
@@ -83,8 +93,6 @@ POST /v1/card/generate
 | `email`      | String | X        | 이메일         |
 | `address`    | String | X        | 주소          |
 
----
-
 ### `style`
 
 | Field  | Type   | Required | Description                         |
@@ -94,7 +102,7 @@ POST /v1/card/generate
 
 > 예시:
 > *“클래식한 느낌에 왼쪽 상단에 큰 원이 있고 오른쪽 아래에 정보 배치”*
-
+---
 </details>
 
 
