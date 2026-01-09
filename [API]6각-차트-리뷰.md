@@ -4,30 +4,35 @@
 * **응답 포맷**: `application/json`
 * **인증 방식**: Bearer Token (JWT)
 
-### API 서비스 전체 구조
+### API 서비스 전체 구조(임시)
 ```mermaid
-flowchart TD
-    FE[Frontend]
-    SB[Spring Backend]
-    FA[FastAPI]
-    GIT[GitHub API]
-    DB[Analysis Job DB]
+sequenceDiagram
+    participant FE as Frontend
+    participant SB as Spring Backend
+    participant FA as FastAPI (Analysis Service)
+    participant GIT as GitHub API
+    participant DB as Analysis Job DB
 
-    FE -->|분석 요청| SB
-    SB -->|POST /v1/hex/analyze| FA
+    FE->>SB: 분석 요청
+    SB->>FA: POST /v1/hex/analyze
 
-    FA -->|Job 생성| DB
-    FA -->|GitHub 데이터 수집| GIT
-    FA -->|점수 산출| FA
-    FA -->|LLM 해석| FA
-    FA -->|분석 결과 저장| DB
+    FA->>DB: 분석 Job 생성 (PENDING)
+    FA->>GIT: GitHub 데이터 수집
+    GIT-->>FA: GitHub 활동 데이터
 
-    FE -->|결과 조회 요청| SB
-    SB -->|GET /v1/hex/analyze/<job_id>| FA
-    FA -->|결과 조회| DB
-    FA -->|6각차트 점수 & 해석 반환| SB
-    SB -->|응답| FE
+    FA->>FA: 점수 산출
+    FA->>FA: LLM 해석
 
+    FA->>DB: 분석 결과 저장 (COMPLETED)
+
+    FE->>SB: 결과 조회 요청
+    SB->>FA: GET /v1/hex/analyze/{job_id}
+
+    FA->>DB: Job 결과 조회
+    DB-->>FA: 6각차트 점수 + 해석
+
+    FA-->>SB: 분석 결과 반환
+    SB-->>FE: 응답
 ```
 ---
 
