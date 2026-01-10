@@ -1,107 +1,117 @@
+# Vector DB API Specification
+
+본 API는 embedding 된 데이터를 Vector DB에 저장하고,
+쿼리 embedding을 기반으로 유사도 검색을 수행하기 위한 내부 API이다.
+
+- 본 API는 사용자 화면에 직접 노출되지 않는다.
+- embedding 벡터는 사전에 생성되어 전달된다.
+- Vector DB는 의미 기반 검색을 위한 파생 데이터 저장소이다.
+
+### vector 저장 api 
+```
+POST /v1/vector/documents
+```
 
 
-# 자연어 검색
------------
 
-## 1. 모델 api 설계
-
-embedding 모델: SentenceTransformers – all-MiniLM-L6-v2
-
-vectorDB: FAISS 라이브러리 사용 
-
-자연어 검색 구조: 텍스트 입력 - embedding - vectorDB - 출력
-
-| API Name | Endpoint | Method | Input | Output |
-|--------|----------|--------|-------|--------|
-| Embedding API | `/embedding` | POST | Text | Vector |
-| Vector Search API | `/vector/search` | POST | Vector | Search Result |
-| Vector Upsert API | `/vector/upsert` | POST | Vector + Metadata | Status |
-| Vector Delete API | `/vector/delete` | DELETE | Document ID | Status |
-
-## 1-1. POST /embedding
-### Function
-- 자연어 텍스트 입력을 수신
-- 임베딩 모델에 전달하여 벡터 생성
-- 생성된 임베딩 벡터 반환
-
-### Input 스키마
-
-| Field | Type | Required | Description |
-|------|------|----------|-------------|
-| raw_text | string | Yes | OCR extracted raw text |
-
-### Output 스키마
-
-| Field | Type | Required | Description |
-|------|------|----------|-------------|
-| embedding | array[number] | Yes | Embedding vector representation of input text |
-
-### Input Example
+### Request Body
 
 ```json
 {
-  "raw_text": "프론트엔드 잘 하는 사람"
+  "id": "user_123",
+  "embedding": [0.0123, -0.334, 0.8721, ...],
+  "document": "홍길동, ABC Tech 백엔드 개발자, hong@abctech.com",
+  "metadata": {
+    "user_id": 123,
+    "type": "user_profile"
+  }
 }
 ```
 
-### Output Example
+### Request Field
+
+| Field     | Type         | Required | Description          |
+| --------- | ------------ | -------- | -------------------- |
+| id        | String       | O        | Vector DB 문서의 고유 식별자 |
+| embedding | Array<Float> | O        | 사전에 생성된 embedding 벡터 |
+| document  | String       | O        | 사람이 읽을 수 있는 원문 텍스트   |
+| metadata  | Object       | X        | 필터링 및 관리용 메타데이터      |
+
+
+### Response (200 ok)
 
 ```json
 {
-  "embedding": [
-    0.0213,
-    -0.1145,
-    0.3391,
-    0.0087,
-    -0.5521
-  ]
+  "success": true
 }
 ```
 
-## 1-2. POST /vector
-### Function
-- 임베딩 벡터를 입력으로 수신
-- Vector DB에 저장된 벡터들과 유사도 비교 수행
-- 가장 유사한 문서 또는 데이터 반환
+### Vector 유사도 검색 Endpoint
 
-### Input 스키마
+POST /v1/vector/search
 
-| Field | Type | Required | Description |
-|------|------|----------|-------------|
-| embedding | array[number] | Yes | Query embedding vector |
-| top_k | integer | No | Number of search results (default: 5) | # top-5에 드는 후보를 선정하겠다.
 
-### Output 스키마 
-
-| Field | Type | Description |
-|------|------|-------------|
-| id | string | Vector document ID |
-| score | number | Similarity score |
-| text | string | Original stored text |
-| metadata | object | Associated metadata |
-
-### Input Example
+### Request (200 OK)
 
 ```json
 {
-  "embedding": [0.0213, -0.1145, 0.3391, 0.0087],
-  "top_k": 3
+  "query_embedding": [0.021, -0.301, 0.812, ...],
+  "top_k": 5,
+  "filter": {
+    "type": "user_profile",
+    "user_id": 123
+  }
 }
 ```
 
-### Output Example
+### Request Fields
+| Field           | Type         | Required | Description             |
+| --------------- | ------------ | -------- | ----------------------- |
+| query_embedding | Array<Float> | O        | 검색에 사용될 쿼리 embedding 벡터 |
+| top_k           | Integer      | X        | 반환할 결과 개수 (default: 5)  |
+| filter          | Object       | X        | metadata 기반 검색 필터       |
+
+
+
+##  명함 생성 결과 조회
+
+```
+GET /v1/card/generate/{job_id}
+```
+
+### Response (200 OK)
 
 ```json
 {
-  "results": [
+  "result_count": 5,
+  "data": [
     {
-      "id": "doc_001",
-      "score": 0.92,
-      "text": "프론트엔드 개발 경험이 풍부한 지원자",
+      "id": "user_123",
+      "score": 0.93,
+      "document": "홍길동, ABC Tech 백엔드 개발자",
       "metadata": {
-        "source": "resume"
+        "user_id": 123,
+        "type": "user_profile"
+      }
+    },
+    {
+      "id": "user_456",
+      "score": 0.89,
+      "document": "김철수, XYZ Corp 프론트엔드 개발자",
+      "metadata": {
+        "user_id": 123,
+        "type": "user_profile"
       }
     }
   ]
 }
 ```
+### Response Field
+| Field         | Description                  |
+| ------------- | ---------------------------- |
+| result_count  | 검색 결과 개수                     |
+| data.id       | Vector DB 문서 ID              |
+| data.score    | 유사도 점수 (cosine similarity 등) |
+| data.document | 검색된 원문 텍스트                   |
+| data.metadata | 문서의 메타데이터                    |
+
