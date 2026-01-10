@@ -115,3 +115,116 @@ GET /v1/card/generate/{job_id}
 | data.document | 검색된 원문 텍스트                   |
 | data.metadata | 문서의 메타데이터                    |
 
+
+# Embedding API Specification
+
+본 API는 자연어 텍스트를 embedding 벡터로 변환하기 위한 내부 API이다.
+
+- 입력된 `query`는 내부적으로 embedding 처리된다.
+- 생성된 embedding은 Vector DB 검색에 사용된다.
+- Response에는 embedding 결과가 아닌,
+  query와 의미적으로 가장 유사한 문서(사람) 목록이 반환된다.
+- `score`는 query embedding과 document embedding 간의 유사도를 의미한다.
+
+##  명함 생성 작업 생성 (비동기)
+
+```
+POST /v1/embedding
+```
+
+### Request Body
+
+### - Document Embedding
+```json
+{
+  {
+  "purpose": "document",
+  "id": "user_123",
+  "text": "홍길동, ABC Tech 백엔드 개발자, 이메일 hong@abctech.com",
+  "metadata": {
+    "user_id": 123,
+    "type": "user_profile"
+  }
+}
+}
+```
+
+### - Query Embedding
+```json
+{
+  "purpose": "query",
+  "query": "홍길동 이메일 알려줘",
+  "top_k": 5,
+  "filter": {
+    "type": "user_profile"
+  }
+}
+```
+
+### Request Field
+
+### - Purpose = document
+| Field   | Type   | Required | Description                         |
+| ------- | ------ | -------- | ----------------------------------- |
+| purpose | String | O        | embedding 목적 (`document` / `query`) |
+
+### - Purpose = query
+| Field    | Type   | Required | Description          |
+| -------- | ------ | -------- | -------------------- |
+| id       | String | O        | Vector DB에 저장될 고유 ID |
+| text     | String | O        | embedding 대상 텍스트     |
+| metadata | Object | X        | Vector DB 필터링용 메타데이터 |
+
+
+### Response (200 ok)
+
+### Document embedding success
+```json
+{
+  "success": true
+}
+```
+### Query Embedding success
+```json
+{
+  "query": "홍길동 이메일 알려줘",
+  "result_count": 1,
+  "data": [
+    {
+      "id": "user_123",
+      "score": 0.93,
+      "document": "홍길동, ABC Tech 백엔드 개발자",
+      "metadata": {
+        "user_id": 123,
+        "type": "user_profile"
+      }
+    }
+  ]
+}
+```
+
+### Response Fields (Query)
+
+| Field | Description |
+| --- | --- |
+| query | 검색에 사용된 원본 질의 |
+| result_count | 검색 결과 개수 |
+| data | 검색 결과 목록 |
+| data.id | Vector DB 문서 ID |
+| data.score | embedding 유사도 점수 |
+| data.document | 검색된 문서/사용자 설명 |
+| data.metadata | 문서의 메타데이터 |
+
+
+---
+
+## Error Responses (공통)
+
+| 상태 코드 | 설명       |
+| ----: | -------- |
+|   400 | 잘못된 요청   |
+|   401 | 인증 실패    |
+|   404 | Job 미존재  |
+|   500 | 서버 내부 오류 |
+
+---
