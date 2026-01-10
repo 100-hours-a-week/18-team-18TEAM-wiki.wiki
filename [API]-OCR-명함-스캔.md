@@ -1,109 +1,87 @@
+##  명함 생성 작업 생성 (비동기)
 
-# ocr
------------
-## 1. 모델 api 설계
+```
+POST /api/v1/ocr/business-card
+```
 
-사용 ocr 모델: vlm (모델은 미정)
 
-| API Name | Endpoint | Method | Input | Output |
-|--------|----------|--------|-------|--------|
-| Preprocessing API | `/preprocess` | POST | Image | Image |
-| OCR API | `/vlm` | POST | Image | text |
-
-## 1-1. POST /preprocess
-### Function
-- 입력받은 이미지의 빛 밝기, 배경 제거 등 전처리를 수행하여 깨끗한 이미지 반환
-
-### Input 스키마
-
-| Field | Type | Required | Description |
-|------|------|----------|-------------|
-| image | string | Yes | Base64 encoded image data |
-
-### Output 스키마
-
-| Field | Type | Required | Description |
-|------|------|----------|-------------|
-| image | string | Yes | Base64 encoded image data |
-| image | string | Yes | Base64 encoded preprocessed image data |
-
-### Input Example
+### Request Body
 
 ```json
 {
-  "image": "iVBORw0KGgoAAAANSUhEUgAA..."
+  "user_id": 123,
+  "image": "file"
 }
 ```
 
-### Output Example
+### Request Field
+
+| Field     | Type | Required | Description   |
+| --------- | ---- | -------- | ------------- |
+| `user_id` | Long | O        | 내부 사용자 ID     |
+| `image`   | File | O        | 촬영한 명함 이미지 파일 |
+
+
+<details> <summary><strong style="font-size: 1.3em;">Request Body 상세</strong></summary>
+
+| 항목    | 설명                      |
+| ----- | ----------------------- |
+| 형식    | jpeg, png 등 이미지 파일      |
+| 전송 방식 | `multipart/form-data`   |
+| 저장 여부 | 서버 디스크 저장 없이 메모리 스트림 처리 |
+
+
+</details>
+
+
+### Response (202 Accepted)
 
 ```json
 {
-  "image": "iVBORw0KGgoAAAANSUhEUgAA...processed"
+  "message": "card_ocr_job_created",
+  "data": {
+    "job_id": "ocr_job_abc123",
+    "status": "PENDING"
+  }
 }
+
+
 ```
 
-## 1-2. POST /vlm
-### Function
-- 이미지를 입력 받아 ocr로 텍스트 검출
+### 명함 ocr 인식 상태 조회
+GET /v1/card/ocr/{job_id}/status
 
-### Input 스키마
-
-| Field | Type | Required | Description |
-|------|------|----------|-------------|
-| image | string | Yes | Base64 encoded image data |
-
-### Output 스키마
-
-| Field | Type | Required | Description |
-|------|------|----------|-------------|
-| name | string | No | Detected person name |
-| email | string | No | Detected email address |
-| mobile_phone | string | No | Detected mobile phone number |
-| landline_phone | string | No | Detected landline (company) phone number |
-
-### Input Example
+### Response 
 
 ```json
 {
-  "image": "iVBORw0KGgoAAAANSUhEUgAA..."
+  "message": "card_ocr_status",
+  "data": {
+    "job_id": "ocr_job_abc123",
+    "status": "PROCESSING"
+  }
 }
+
 ```
 
-### Output Example
+---
+
+##  명함 ocr 인식 결과 조회
+GET /v1/card/ocr/{job_id}
+
+## Response (200, OK, 성공)
 
 ```json
 {
-  "is_business_card": true,
-  "confidence": 0.93, # true, false에 대한 신뢰도
-  "name": "홍길동",
-  "email": "hong@example.com",
-  "mobile_phone": "010-1234-5678",
-  "landline_phone": "1577-3456"
+  "message": "card_ocr_completed",
+  "data": {
+    "original_image_url": "https://cdn.example.com/ocr/cards/abc123.jpg",
+    "name": "홍길동",
+    "email": "hong@abctech.com",
+    "mobile_phone": "010-1234-5678",
+    "company_phone": "02-1234-5678"
+  }
 }
 ```
 
-### API가 서비스 전체 구조에서 차지하는 역할과 연동 관계
-
-Client
- → Preprocess API
- → VLM API
- → JSON Output
-
-------------
-
-## 2. 모델 추론 성능 최적화
-
---------------
-
-## 3. 서비스 아키텍쳐 모듈과
-
-### 3-1. 서비스 아키텍쳐 다이어그램
-
-### 3-2. 모듈의 책임과 기능에 대한 설명
-
-
-### 3-3. 모듈 간 인터페이스 설계 내용
-
--------------------
-
+---
