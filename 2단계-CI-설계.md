@@ -286,9 +286,11 @@ PR 단계에서는 병합을 중심으로 통합 가능성을 검증하고, Push
     2. 성능
         - pnpm은 설치 속도 및 디스크 사용량 더 우수하다.
             
-           (사진 첨부)
+<img width="670" height="515" alt="스크린샷 2026-01-11 오후 6 32 11" src="https://github.com/user-attachments/assets/bf89a804-baa2-4634-af70-59b1556ce0eb" />
 
-    <br>
+출처: [Benchmarks of JavaScript Package Managers | pnpm](https://pnpm.io/benchmarks) <br> <br> 
+  
+
 
     3. Next.js와의 적합성
         - Next.js 팀에서도 pnpm을 공식적으로 지원하고 있다.
