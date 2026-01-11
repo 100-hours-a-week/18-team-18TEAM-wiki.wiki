@@ -118,7 +118,9 @@ POST /v1/embedding
 - embedding 벡터는 사전에 생성되어 전달된다.
 - Vector DB는 의미 기반 검색을 위한 파생 데이터 저장소이다.
 
-### vector 저장 api 
+-----------
+
+### vector 저장 endpoint
 ```
 POST /v1/vector/documents
 ```
@@ -156,8 +158,9 @@ POST /v1/vector/documents
   "success": true
 }
 ```
+---------
 
-### Vector 유사도 검색 Endpoint
+### Vector 유사도 검색 endpoint
 
 POST /v1/vector/search
 
@@ -219,6 +222,42 @@ POST /v1/vector/search
 | data.metadata | 문서의 메타데이터                    |
 
 -----------
+
+### Vector 데이터 삭제
+
+Vector DB에 저장된 기존 벡터 데이터를 삭제한다.
+
+- 본 API는 내부 서비스 전용 API이다.
+- Vector DB에서 특정 벡터 레코드를 제거할 때 사용된다.
+- 주로 사용자 탈퇴, 이력 삭제, 데이터 정합성 유지 목적으로 호출된다.
+
+---
+
+### Endpoint
+
+DELETE /v1/vector/documents
+
+### Request Body
+
+```json
+{
+  "id": "user_123"
+}
+```
+
+### Request Field
+
+| Field | Type   | Required | Description             |
+| ----- | ------ | -------- | ----------------------- |
+| id    | String | O        | 삭제할 Vector DB 문서의 고유 ID |
+
+### Response (200 Ok)
+
+{
+  "success": true
+}
+
+------------
 
 ## Error Responses (공통)
 
