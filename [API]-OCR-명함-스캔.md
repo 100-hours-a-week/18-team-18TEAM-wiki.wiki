@@ -1,5 +1,18 @@
 ##  ocr 생성 (비동기)
 
+
+사용자가 촬영한 이미지를 업로드하면  
+서버 내부 파이프라인을 통해 **전처리 → 명함 분류 → OCR**을 수행한다.
+
+- 명함 분류(classification)는 **preprocess 이후 내부 단계**로 수행된다.
+- classification은 별도의 API로 분리되지 않으며, OCR 파이프라인에 포함된다.
+
+---
+
+### Request Body
+
+
+
 ```
 POST /api/v1/ocr/business-card
 ```
@@ -76,6 +89,10 @@ GET /v1/card/ocr/{job_id}
 {
   "message": "card_ocr_completed",
   "data": {
+    "classification": {
+      "is_business_card": true,
+      "confidence": 0.94
+    },
     "original_image_url": "https://cdn.example.com/ocr/cards/abc123.jpg",
     "name": "홍길동",
     "email": "hong@abctech.com",
@@ -85,7 +102,22 @@ GET /v1/card/ocr/{job_id}
 }
 ```
 
+### Response (200 OK, 실패 – 명함 아님)
 
+```json
+
+{
+  "message": "card_ocr_failed",
+  "error_code": "NOT_BUSINESS_CARD",
+  "data": {
+    "classification": {
+      "is_business_card": false,
+      "confidence": 0.88
+    }
+  }
+}
+
+```
 
 ---
 
