@@ -263,7 +263,8 @@ PR 단계에서는 병합을 중심으로 통합 가능성을 검증하고, Push
 # 3. CI 파이프라인
 
 ## CI 파이프라인 다이어그램
-(추후 추가 예정)
+<img width="1202" height="1412" alt="caro 다이어그램-CI 파이프라인 drawio" src="https://github.com/user-attachments/assets/930874b9-1b25-481c-bc34-243f4dfcdfbe" />
+
 
 <br>
 <br>
