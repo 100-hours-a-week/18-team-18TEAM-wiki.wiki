@@ -136,7 +136,8 @@ Caro는 2주 단위 스프린트 내에서 MVP → v1 →v2로 기능을 확장�
 <br>
 
 2. **변경 영향 범위 최소화**
-한 구성 요소의 변경만 해당 구성 요소에 영향을 미치므로, 다른 구성 요소에 대한 불필요한 검증이 발생하지 않는다.
+
+   한 구성 요소의 변경만 해당 구성 요소에 영향을 미치므로, 다른 구성 요소에 대한 불필요한 검증이 발생하지 않는다.
 
 <br>
 <br>
@@ -156,7 +157,8 @@ Caro는 2주 단위 스프린트 내에서 MVP → v1 →v2로 기능을 확장�
 <br>
 
 1. **비용, 필수 요건 및 환경 충족 여부**
-충족한 도구는 **GitHub Actions, Jenkins, GoCD, Tekton, Drone CI** 5개였다.
+
+   충족한 도구는 **GitHub Actions, Jenkins, GoCD, Tekton, Drone CI** 5개였다.
 
 <br>
 
@@ -169,7 +171,8 @@ Caro는 2주 단위 스프린트 내에서 MVP → v1 →v2로 기능을 확장�
 <br>
     
 3. **Pipeline 구성의 용이성 및 레퍼런스의 다양성**
-: **GitHub Actions, ~~Jenkins, GoCD, Tekton, Drone CI~~** 
+
+   : **GitHub Actions, ~~Jenkins, GoCD, Tekton, Drone CI~~** 
     
     Jenkins는 높은 커스터마이징 능력과 온프레미스 환경 적합성 때문에 대규모 서비스나 복잡한 CI/CD 자동화, 혹은 보안 규제로 인해 자체 인프라를 운영하는 조직에서 강점을 가진다. 
     
@@ -180,8 +183,10 @@ Caro는 2주 단위 스프린트 내에서 MVP → v1 →v2로 기능을 확장�
 <br>
 
 4. **유틸 도구의 연동성**
-현재 협업 도구로 Discord를 사용하고 있다. 
-GitHub Actions, Jenkins 모두 Discord와 연동은 가능하지만, Jenkins는 별도의 스크립트 또는 플러그인 설정이 필요해 운영 비용이 더 컸다. 
+
+  현재 협업 도구로 Discord를 사용하고 있다. 
+  
+  GitHub Actions, Jenkins 모두 Discord와 연동은 가능하지만, Jenkins는 별도의 스크립트 또는 플러그인 설정이 필요해 운영 비용이 더 컸다. 
 
 <br>
 
