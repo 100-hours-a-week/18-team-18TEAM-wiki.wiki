@@ -101,7 +101,7 @@ Caro는 2주 단위 스프린트 내에서 MVP → v1 →v2로 기능을 확장�
 
 | 직무 | 기술 스택 | 코드 베이스 | 레포지토리 |
 | --- | --- | --- | --- |
-| FE | Next.js | Node.js 기반 | [**18-team-18TEAM-fe**](https://github.com/100-hours-a-week/18-team-18TEAM-fe) |
+| FE | Next.js | JavaScript 기반 | [**18-team-18TEAM-fe**](https://github.com/100-hours-a-week/18-team-18TEAM-fe) |
 | BE | Spring boot | Java / Gradle 기반 | [**18-team-18TEAM-be**](https://github.com/100-hours-a-week/18-team-18TEAM-be) |
 | AI | Fastapi | Python 기반 | [**18-team-18TEAM-ai**](https://github.com/100-hours-a-week/18-team-18TEAM-ai) |
 
