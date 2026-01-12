@@ -203,3 +203,39 @@ CER(Character Error Rate)는
 추출된 문자열이 정답 문자열과 얼마나 일치하는지를  
 **문자 단위 편집 거리(Edit Distance)** 를 기반으로 평가하는 지표이다.
 
+CER = (Substitution + Deletion + Insertion) / Number of GT Characters
+
+
+- Substitution: 문자가 다른 문자로 치환된 경우
+- Deletion: 정답 문자열에는 존재하지만 예측 결과에서 누락된 문자
+- Insertion: 정답 문자열에는 없으나 예측 결과에 추가된 문자
+- GT Characters: 정답(Ground Truth) 문자열의 전체 문자 수
+
+본 서비스 관점에서 사용자는  
+필드가 아예 누락되는 경우도 문제로 인식하지만,  
+각 필드별로 글자가 하나씩 잘못 인식된 문자열을  
+직접 확인하고 수정하는 과정을  
+더 번거롭고 피로하게 느낀다고 판단하였다.
+
+특히 전화번호와 이메일과 같은 정보는  
+문자 하나의 오류만으로도 잘못된 정보가 되기 때문에,  
+문자 단위 정확도를 정밀하게 평가할 필요가 있다.
+
+이에 따라 각 필드별 문자열 정확도를 평가하기 위해  
+CER을 사용한다.
+
+---
+
+## 3. Evaluation Summary
+
+| Task | Evaluation Metric |
+|------|------------------|
+| Classification (명함 여부 판단) | Recall |
+| OCR 필드 추출 여부 | Field Extraction Rate |
+| OCR 문자열 정확도 | Character Error Rate (CER) |
+
+본 평가 구조는  
+서비스 환경에서의 실사용 신뢰성과  
+정량적인 성능 비교를 동시에 만족하도록 설계되었다.
+
+
