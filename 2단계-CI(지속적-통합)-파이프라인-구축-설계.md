@@ -184,13 +184,13 @@ Caro는 2주 단위 스프린트 내에서 MVP → v1 →v2로 기능을 확장�
 
 4. **유틸 도구의 연동성**
 
-  현재 협업 도구로 Discord를 사용하고 있다. 
-  
-  GitHub Actions, Jenkins 모두 Discord와 연동은 가능하지만, Jenkins는 별도의 스크립트 또는 플러그인 설정이 필요해 운영 비용이 더 컸다. 
+   현재 협업 도구로 Discord를 사용하고 있다. 
 
-<br>
+   GitHub Actions, Jenkins 모두 Discord와 연동은 가능하지만, Jenkins는 별도의 스크립트 또는 플러그인 설정이 필요해 운영 비용이 더 컸다. 
 
-이러한 이유로 본 프로젝트는 **설정·운영 비용이 낮고 환경 통합성이 높은 GitHub Actions를 CI 도구로 선택하였다.**
+   <br>
+
+   이러한 이유로 본 프로젝트는 **설정·운영 비용이 낮고 환경 통합성이 높은 GitHub Actions를 CI 도구로 선택하였다.**
 
 <br>
 <br>
