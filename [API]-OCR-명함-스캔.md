@@ -129,3 +129,77 @@ GET /v1/card/ocr/{job_id}
 | PROCESSING | OCR 작업이 진행 중인 상태 |
 | COMPLETED | OCR 작업이 정상적으로 완료된 상태 |
 | FAILED | OCR 작업이 실패한 상태 |
+
+---------------------------------
+
+# 📊 Evaluation Metrics
+
+본 서비스는 VLM 기반 명함 인식 파이프라인으로,  
+이미지 입력에 대해 **명함 여부 판단(Classification)** 과  
+**OCR 기반 정보 추출(OCR + Information Extraction)** 을 수행한다.
+
+이에 따라 각 태스크의 특성에 맞게 평가 지표를 분리하여 설계하였다.
+
+---
+
+## 1. Classification Evaluation
+
+### Evaluation Metric: Recall
+
+Classification 단계에서는 입력 이미지가 **명함인지 아닌지**를 판단한다.  
+본 태스크는 명함 이미지와 비명함 이미지 간 **데이터 불균형**이 발생할 수 있으며,  
+단순 Accuracy 지표는 이러한 상황에서 모델의 실제 성능을 충분히 반영하지 못한다.
+
+특히, 실제 서비스 환경에서는  
+**명함 이미지를 명함이 아니라고 판단하는 경우(False Negative)** 가  
+가장 치명적인 오류로 작용한다.  
+해당 경우 후속 OCR 및 정보 추출 단계 자체가 수행될 수 없기 때문이다.
+
+따라서 본 서비스에서는 **Recall**을 주요 평가 지표로 사용한다.
+
+Recall은 다음을 의미한다.
+
+> 실제 명함 이미지 중에서  
+> 모델이 명함이라고 올바르게 예측한 비율
+
+이를 통해 진짜 명함과 가짜 명함을 구분해야 하는 문제에서  
+모델이 **진짜 명함을 얼마나 놓치지 않고 인식하는지**를 직접적으로 평가할 수 있다.
+
+---
+
+## 2. OCR & Information Extraction Evaluation
+
+OCR 단계에서는 명함 이미지로부터 다음과 같은 **필드 단위 정보**를  
+JSON 형태로 추출한다.
+
+- `name` (이름)
+- `company_tel` (회사 전화번호)
+- `email` (이메일)
+- `phone` (휴대폰 번호)
+
+각 필드는 문자열(String) 형태로 출력되며,  
+OCR 결과 평가는 두 단계로 분리하여 수행한다.
+
+---
+
+### 2.1 Field Extraction Rate
+
+Field Extraction Rate는 모델이 **해당 필드를 아예 추출했는지 여부**를 평가하는 지표이다.
+
+- 필드 값이 `""` 또는 `null`이 아닌 경우 → 추출 성공
+- 필드 값이 비어 있는 경우 → 추출 실패
+
+OCR 결과에서는 필드 자체를 인식하지 못해  
+문자열이 전혀 생성되지 않는 경우가 발생할 수 있다.  
+이러한 경우 문자열 정확도 지표를 계산할 수 없기 때문에,  
+먼저 필드 추출 성공 여부를 확인하기 위해  
+Field Extraction Rate를 사용한다.
+
+---
+
+### 2.2 Character Error Rate (CER)
+
+CER(Character Error Rate)는  
+추출된 문자열이 정답 문자열과 얼마나 일치하는지를  
+**문자 단위 편집 거리(Edit Distance)** 를 기반으로 평가하는 지표이다.
+
