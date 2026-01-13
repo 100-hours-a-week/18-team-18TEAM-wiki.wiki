@@ -4,6 +4,8 @@
 ## 1. 로그인/회원가입
 <img width="526" height="389" alt="스크린샷 2026-01-13 오전 9 37 04" src="https://github.com/user-attachments/assets/c0918e56-684e-4f4c-a329-ad04f60766c0" />
 
+[이미지 확대](https://github.com/user-attachments/assets/c0918e56-684e-4f4c-a329-ad04f60766c0)
+
 ## 2. 단일 명함
 <img width="527" height="495" alt="스크린샷 2026-01-13 오전 9 39 39" src="https://github.com/user-attachments/assets/b9fb17a6-4c50-4346-92c3-c06ab09aba97" />
 
