@@ -1,6 +1,6 @@
 # 전체 유저 플로우차트
 ![제목 없는 다이어그램 drawio](https://github.com/user-attachments/assets/cd680be4-665b-4500-925a-e32ddb570d5f)
-[📌 플로우차트 전체보기](https://github.com/user-attachments/assets/cd680be4-665b-4500-925a-e3
+[📌 플로우차트 전체보기](https://github.com/user-attachments/assets/cd680be4-665b-4500-925a-e32ddb570d5f)
 
 ## 1. 로그인/회원가입
 <img width="526" height="389" alt="스크린샷 2026-01-13 오전 9 37 04" src="https://github.com/user-attachments/assets/c0918e56-684e-4f4c-a329-ad04f60766c0" />
