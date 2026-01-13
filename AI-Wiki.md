@@ -10,8 +10,8 @@
 [자연어 검색](./%5BAPI%5D-%EC%9E%90%EC%97%B0%EC%96%B4-%EA%B2%80%EC%83%89)  
 
 ## 2. 모델 추론 성능 최적화
-[LLM](./LLM)
-[VLM]()
+[LLM](./LLM) 
+[VLM](./VLM)
 
 ## 3. 서비스 아키텍처 모듈화(임시)
 [각 모듈의 책임과 기능에 대한 설명](https://github.com/100-hours-a-week/18-team-18TEAM-wiki/wiki/%5BAI%5D-%EA%B0%81-%EB%AA%A8%EB%93%88%EC%9D%98-%EC%B1%85%EC%9E%84%EA%B3%BC-%EA%B8%B0%EB%8A%A5%EC%97%90-%EB%8C%80%ED%95%9C-%EC%84%A4%EB%AA%85)  
