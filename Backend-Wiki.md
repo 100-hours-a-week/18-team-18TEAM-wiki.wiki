@@ -5,6 +5,10 @@
 
 <br />
 
+## [1단계 ERD](https://www.erdcloud.com/d/WQz8csSSN3qhmBWiE)<br/>
+## [2단계 API 설계도](https://docs.google.com/spreadsheets/d/1sQ5YQD2OJ2njCvVMVQhP2F8MNbLVkFZKdvzIqh84rAI/edit?gid=590387734#gid=590387734)
+
+
 ## 목차
 > - [개발 일정](#개발-일정)
 > - [컨벤션 룰](#컨벤션-룰)
