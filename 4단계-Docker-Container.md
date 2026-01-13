@@ -36,7 +36,7 @@
                     
                     - docker container 하나 띄운 상황
                     
-                    ![도커 컨테이너 하나 띄웠을 때.png](attachment:e510ec6e-a414-4bcb-b0a5-ad1ff0f42588:도커_컨테이너_하나_띄웠을_때.png)
+                    <img width="1710" height="1039" alt="도커 컨테이너 하나 띄웠을 때" src="https://github.com/user-attachments/assets/3322454d-4eb7-4a85-8867-f363698e5d22" />
                     
                     - 도커 컨테이너의 리소스 사용량을 측정하기 위해 t3.micro로 docker 설치 후 컨테이너 하나(mysql) 실행 후 top 측정
                     - 도커 런타임 메모리 사용량 합계: 약 205MiB(204.9MiB)
