@@ -32,6 +32,8 @@
         
         **가상화 도구 비교**
         
+<img width="1259" height="620" alt="image (3)" src="https://github.com/user-attachments/assets/75c3507f-89a2-4a03-bfd5-b41ba3d2563e" />
+
         
         공통점: 컴퓨팅 구성 요소를 패키징하고 격리된 환경을 구축
         
