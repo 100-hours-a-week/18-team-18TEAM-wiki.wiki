@@ -397,21 +397,13 @@
 - **애플리케이션 배포와 운영의 부담을 줄이고 CI/CD 기반의 운영 효율을 확보하기 위해 컨테이너를 선택**
 
 ## 컨테이너 도구
-
 | **구분** | **Docker** | **Podman** | **Buildah** | **Kaniko** | **containerd** |
 | --- | --- | --- | --- | --- | --- |
-| Container Build | O | 🔼
-(내부적으로 Buildah 활용) | O | O |  |
-| Container Runtime | O
-(내부적으로 containerd 활용) | O |  |  | O |
-| 제공 서비스 | Build + Run + Network + Volume + Logs + Compose | Run + Network(CNI) + Volume + Pod + Logs + Systemd + REST API
- | Build 전용 | Build 전용 | Runtime 전용 |
-| 운영 난이도 | 낮음(개발자·운영 통합형)
- | 중간(systemd·CNI 조합)
- | 낮음(CI 친화)
- | 중간(성능 튜닝 필요)
- | 높음(운영을 도와주는 기능이 없어 오케스트레이터 없이 사용불편)
-| 표준 OCI 생태계  | OCI Image Spec / OCI Runtime Spec / OCI Distribution 표준 호환 가능 | OCI Image Spec / OCI Runtime Spec / OCI Distribution 표준 | OCI Image Spec 표준 | OCI Image Spec / OCI Distribution 표준 | OCI Runtime Spec / OCI Distribution 표준 |
+| Container Build | O | 🔼 <br> (내부적으로 Buildah 활용) | O | O |  |
+| Container Runtime | O <br> (내부적으로 containerd 활용) | O |  |  | O |
+| 제공 서비스 | Build + Run + Network + Volume + Logs + Compose | Run + Network(CNI) + Volume + Pod + Logs + Systemd + REST API | Build 전용 | Build 전용 | Runtime 전용 |
+| 운영 난이도 | 낮음(개발자·운영 통합형) | 중간(systemd·CNI 조합) | 낮음(CI 친화) | 중간(성능 튜닝 필요 | 높음(운영을 도와주는 기능이 없어 오케스트레이터 없이 사용불편) |
+| 표준 OCI 생태계 | OCI Image Spec / OCI Runtime Spec / OCI Distribution 표준 호환 가능 | OCI Image Spec / OCI Runtime Spec / OCI Distribution 표준 | OCI Image Spec 표준 | OCI Image Spec / OCI Distribution 표준 | OCI Runtime Spec / OCI Distribution 표준 |
 | 빌드/런타임 분리 설치 가능(통합형) | X | O |  |  |  |
 
 > 표준 OCI 생태계
@@ -426,11 +418,8 @@
 | Daemon  | 필요 | 불필요 | 불필요 |
 | Rootless | 제한적 지원 | 지원 | 지원 |
 | OCI 표준 이미지 | X (호환 가능) | O | O |
-| 레이어 처리 | 커널 overlayfs | 커널 overlayfs 
-userspace tar/merge | userspace tar/merge |
-| Build cache | O
-: Dockerfile 단계 캐싱 | O
-: 제한적 사용 | 로컬 캐시는 없음, remote 레이어 비교 기반 활용 |
+| 레이어 처리 | 커널 overlayfs | 커널 overlayfs <br> userspace tar/merge | userspace tar/merge |
+| Build cache | O <br> : Dockerfile 단계 캐싱 | O <br>: 제한적 사용 | 로컬 캐시는 없음, remote 레이어 비교 기반 활용 |
 | 빌드 성능 | 빠름 | 빠름 | 느림 |
 | Idle cost | 64.4 MB | 0 | 0 |
 
@@ -503,8 +492,7 @@ Docker는 **overlayfs 기반 레이어 캐싱 최적화** 로 Warm mode 실행 �
 | CLI UX | docker | podman | ctr |
 | UX | 개발자 중심 통합 CLI 제공 | OS 수준 **서비스 운영 경험** | API 통합에 적합 |
 | idle cost | 64.4 MB | 거의 없음 | 35.4 MB |
-| 운영 난이도 | 좋음 | 좋음 | 높음
-( 재시작 정책, 모니터링 등의 기능 제공 없음) |
+| 운영 난이도 | 좋음 | 좋음 | 높음 <br> ( 재시작 정책, 모니터링 등의 기능 제공 없음) |
 
 ### Docker와 podman 실행 시 자원 사용량
 
@@ -542,16 +530,19 @@ Docker는 **overlayfs 기반 레이어 캐싱 최적화** 로 Warm mode 실행 �
 | 4. 배포 주기가 빠른가? | 기능/버그/핫픽스에 따른 업데이트 주기 |
 | 5. 롤백/복구가 자주 발생하는가? | 장애 발생 시 이전 버전으로 빠르게 복귀 필요 여부 |
 
+<br>
+
 | 기준 | Next.js | Spring Boot | FastAPI | Redis | MySQL |
 | --- | --- | --- | --- | --- | --- |
 | 1. 패키징이 필요한가? | Node + 패키지 버전에 따른 환경 재현 필요  | JVM + Gradle 의존성 + JDK/JRE 버전에 따른 환경 재현 필요 | Python 런타임 + 패키지 버전 영향 | 실행 환경 재현 요구 낮음 | 실행 환경 재현 요구 낮음 |
-| 2. 격리된 환경 구축이 필요한가? | pnpm / global node / 시스템 node 간 충돌 가능성
- | 클래스패스 충돌 / 버전 충돌 가능성 | venv는 OS 라이브러리 충돌 해결 불가 | 인스턴스 단위 격리가 안정성에 유리 | 인스턴스 단위 격리가 안정성에 유리 |
-| 3. 스케일 아웃이 빈번한가? | SSR 시 CPU/메모리 부담으로 스케일 아웃 필요 | RestAPI 뿐만 아니라, 채팅/AI 요청 증가에 따라 스케일 아웃 필요 | AI 요청 지연 + CPU 부하에 따른 스케일 아웃 필요 | 특수 확장 필요(Cluster이나 샤딩) | 특수 확장 필요 (리플리케이션이나 샤딩) |
+| 2. 격리된 환경 구축이 필요한가? | pnpm / global node / 시스템 node 간 충돌 가능성 | 클래스패스 충돌 / 버전 충돌 가능성 | venv는 OS 라이브러리 충돌 해결 불가 | 인스턴스 단위 격리가 안정성에 유리 | 인스턴스 단위 격리가 안정성에 유리 |
+| 3. 스케일 아웃이 빈번한가? | SSR 시 CPU/메모리 부담으로 스케일 아웃 필요 | RestAPI 뿐만 아니라, 채팅/AI 요청 증가에 따라 스케일 아웃 필요 | AI 요청 지연 + CPU 부하에 따른 스케일 아웃 필요 | 특수 확장 필요(Cluster이나 샤딩) | 특수 확장 필요 (레플리카 셋이나 샤딩) |
 | 4. 배포 주기가 빠른가? | 기능 확장 및 UI 변경이 잦음 | 기능 확장이 잦음 | 기능 확장이 잦음 | 느림. | 느림 |
 | 5. 롤백/복구가 자주 발생하는가? | 롤백 요구 존재 | 롤백 요구 존재 | 롤백 요구 존재 | 버전 롤백보다 Failover가 더 중요 | 버전 롤백보다 데이터 무결성이 중요 |
 | 6. 환경의 일관성(local/dev/prod) | 실행 환경과 무관하게 일관성 필요 | 실행 환경과 무관하게 일관성 필요 | 실행 환경과 무관하게 일관성 필요 | 환경 일관성보다 운영 안정성이 우선 | 환경 일관성보다 데이터 무결성이 우선 |
 | 컨테이너화 적용 결정 | O | O | O | X  | X  |
+
+<br>
 
 ## 컨테이너화 기대 효과
 
