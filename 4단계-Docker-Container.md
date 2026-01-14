@@ -390,6 +390,7 @@
 
 ### 컨테이너 선택
 
+- OS 레벨의 격리가 필요하지 않은 애플리케이션 레벨의 배포
 - **격리된 실행 환경, 패키징 및 자동화된 프로비저닝을 통한 환경 재현성과 환경 일관성을 제공**
 - 불변한 컨테이너 이미지 기반의 배포로 실행 환경의 재현성과 이식성을 제공
 - 선언적 구성 방식으로 배포/롤백/확장/복구 등의 운영 절차 자동화 가능
@@ -410,9 +411,7 @@
  | 낮음(CI 친화)
  | 중간(성능 튜닝 필요)
  | 높음(운영을 도와주는 기능이 없어 오케스트레이터 없이 사용불편)
- |
-| 표준 OCI 생태계
- | OCI Image Spec / OCI Runtime Spec / OCI Distribution 표준 호환 가능 | OCI Image Spec / OCI Runtime Spec / OCI Distribution 표준 | OCI Image Spec 표준 | OCI Image Spec / OCI Distribution 표준 | OCI Runtime Spec / OCI Distribution 표준 |
+| 표준 OCI 생태계  | OCI Image Spec / OCI Runtime Spec / OCI Distribution 표준 호환 가능 | OCI Image Spec / OCI Runtime Spec / OCI Distribution 표준 | OCI Image Spec 표준 | OCI Image Spec / OCI Distribution 표준 | OCI Runtime Spec / OCI Distribution 표준 |
 | 빌드/런타임 분리 설치 가능(통합형) | X | O |  |  |  |
 
 > 표준 OCI 생태계
