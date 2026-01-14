@@ -563,7 +563,7 @@ Docker는 **overlayfs 기반 레이어 캐싱 최적화** 로 Warm mode 실행 �
 
 **베이스 이미지 선정**
 
-> Next.js: 15.5 버전 사용 → node 18 이상 필요
+> Next.js: 15.5 버전 사용 → node 18 이상 필요 <br>
 개발 환경: node.js version 24
 > 
 
