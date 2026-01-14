@@ -232,7 +232,7 @@
 - 정적 파일 서빙 방식 선택
     - 정적 자산은 **S3 + CloudFront**로 제공 (국내 서비스, 비용 우선)
     
-    ![image.png](attachment:d6956374-1f63-4dad-8847-f77522848992:image.png)
+    <img width="100%" alt="next" src="https://github.com/user-attachments/assets/f3afc101-3fe3-437f-87d1-69599c4a0510" />
     
     - `.static` 용량: 약 **900KB**
     - 월 전송량 가정: `DAU 30000 × 0.9MB ≒ 27GB`
@@ -340,7 +340,7 @@
 
 - 4단계 인프라 구성도
     
-    ![4단계_인프라.png](attachment:b30a31f4-9cd7-4407-ac64-615c712af1dc:4단계_인프라.png)
+    <img width="100%" alt="4단계_인프라" src="https://github.com/user-attachments/assets/0e013a55-f93a-4b2e-9a91-bb358a9b0db7" />
     
 
 ---
@@ -370,7 +370,7 @@
 
 ## 가상화 도구
 
-![image.png](attachment:b63d3b8c-1f01-4b22-8298-291cd83f6c37:image.png)
+<img width="100%" alt="가상화도구" src="https://github.com/user-attachments/assets/27477ba9-4f71-4d58-890c-878e207e9c08" />
 
 | **구분** | **VM** | **Container** |
 | --- | --- | --- |
@@ -443,9 +443,9 @@ userspace tar/merge | userspace tar/merge |
     - dockerd + containerd 데몬 상시 실행
     - Mem: 29.0MB(dockerd) + 35.4 MB(containerd), CPU: ~327ms
     
-    ![image.png](attachment:a984f188-bf5c-4e88-8d1d-d8fe886d7a02:image.png)
-    
-    ![image.png](attachment:3ebcd322-f89b-459f-9254-080500af8e6c:image.png)
+    <img width="100%" alt="docker1" src="https://github.com/user-attachments/assets/afdc06d8-0657-4564-b57e-3f0b078a241d" />
+
+    <img width="100%" alt="docker2" src="https://github.com/user-attachments/assets/67b82869-c75d-4497-be38-25568617cccf" />
     
 2. Buildah + Kaniko: daemonless로 빌드 시에만 프로세스 발생
 
