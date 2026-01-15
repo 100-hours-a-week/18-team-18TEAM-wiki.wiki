@@ -2,6 +2,7 @@
 ## 프로젝트 목표
 - 사용자 경험을 위한 공통 컴포넌트 제작
 - 헤더 또는 모달 등 재사용을 고려한 UI 컴포넌트 설계
+# **목표가 아닌 것 (Non-goals) (Optional)**
 # **설계 및 기술 자료 (Architecture and Technical Documentation)**
 
 ## 아키텍처 개요
@@ -254,3 +255,8 @@ children: React.ReactNode;
 	<IconButton icon="review" />
 </BottomNavigationBar>
 ```
+# **이외 고려사항들 (Other Considerations) (Optional)**
+
+# **함께 논의하고 싶은 내용 (Open Questions) (Optional)**
+
+# **용어 정의 (Glossary) (Optional)**
