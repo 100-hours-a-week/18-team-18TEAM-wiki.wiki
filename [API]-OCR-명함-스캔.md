@@ -234,116 +234,39 @@ CER을 사용한다.
 | OCR 필드 추출 여부 | Field Extraction Rate |
 | OCR 문자열 정확도 | Character Error Rate (CER) |
 
-본 평가 구조는  
-서비스 환경에서의 실사용 신뢰성과  
-정량적인 성능 비교를 동시에 만족하도록 설계되었다.
+# AI Processing Pipeline
 
-# System Architecture Overview
+본 문서는 사용자가 이미지를 입력했을 때  
+AI 시스템 내부에서 처리되는 **단일 파이프라인 흐름**을 단계별로 표현한다.
 
-본 문서는 **Digital Business Card & Talent Analysis Service**의 전체 시스템 아키텍처를 설명한다.  
-서비스는 **Spring Backend + FastAPI AI Orchestrator + GPU Model Serving** 구조로 구성되며,  
-비동기 AI 작업 처리와 실시간 상태 전달을 핵심 설계 목표로 한다.
+각 단계는 **이전 단계의 출력물을 입력으로 받아 순차적으로 처리**되며,  
+중간 결과는 다음 단계로 전달된다.
 
 ---
 
-## Architecture Flow Diagram
+## Pipeline Flow
 
 ```mermaid
 flowchart LR
 
-FE["Frontend"]
+A["📷 Image Input<br/>(Frontend)"]
+B["🧹 Data Preprocessing<br/>- Resize<br/>- Denoise<br/>- Normalize"]
+C["🧠 Feature Extraction<br/>(CNN / VLM Encoder)"]
+D["🔍 Classification<br/>Is Business Card?"]
+E["📐 Text Detection<br/>(Bounding Boxes)"]
+F["🔤 Text Recognition<br/>(OCR)"]
+G["🧩 LLM Structuring<br/>Text → JSON"]
+H["📦 Structured Output<br/>(Service Response)"]
 
-subgraph SB["Spring Backend"]
-  APIGW["API Gateway"]
-  CARD["Card Service"]
-  USER["User Service"]
-  REVIEW["Review Service"]
-  SEARCHAPI["Search API"]
-  SSE["SSE Push"]
-  RDB[("RDB")]
-end
+A --> B
+B --> C
+C --> D
+D -->|Valid| E
+D -->|Invalid| X["❌ Drop / Reject"]
 
-subgraph FA["FastAPI AI Orchestrator"]
-  ORCH["AI Orchestrator"]
-  JOBDB[("AI Job DB")]
-  Q[["Queue"]]
-  REDIS[("Redis Cache")]
+E --> F
+F --> G
+G --> H
 
-  subgraph HEX["Hex Modules"]
-    GHC["GitHub Collector"]
-    CALC["Metric Calculator"]
-    HEXPROMPT["Hex Prompt Builder"]
-  end
-end
-
-S3[("S3 Storage")]
-VDB[("Vector DB")]
-GIT["GitHub API"]
-
-subgraph RP["RunPod Model Serving"]
-  LLM["LLM (vLLM)"]
-  DIFF["Diffusion"]
-  VLM["VLM OCR"]
-  EMB["Embedding"]
-end
-
-%% Client entry
-FE -->|요청| APIGW
-APIGW -->|상태 스트림| SSE
-SSE -->|진행 알림| FE
-
-%% Domain services
-APIGW -->|명함 API| CARD
-APIGW -->|사용자 API| USER
-APIGW -->|리뷰 API| REVIEW
-APIGW -->|검색 API| SEARCHAPI
-
-CARD -->|저장| RDB
-USER -->|저장| RDB
-REVIEW -->|저장| RDB
-
-%% Upload images
-FE -->|이미지 업로드| S3
-CARD -->|이미지 URL 저장| RDB
-
-%% Spring -> FastAPI
-APIGW -->|AI 요청| ORCH
-APIGW -->|결과 조회| ORCH
-ORCH -->|상태 결과| APIGW
-
-%% Async job core
-ORCH -->|작업 생성| JOBDB
-ORCH -->|큐 적재| Q
-Q -->|큐 처리| ORCH
-ORCH -->|캐시 저장| REDIS
-
-%% 1) 명함 생성
-ORCH -->|배경 생성| DIFF
-ORCH -->|텍스트 생성| LLM
-ORCH -->|결과 업로드| S3
-ORCH -->|명함 반영| CARD
-
-%% 2) 명함 OCR
-ORCH -->|명함 OCR| VLM
-ORCH -->|OCR 반영| CARD
-
-%% 3) 6각 차트 분석
-ORCH -->|깃 수집| GHC
-GHC -->|API 호출| GIT
-GHC -->|원천 데이터| ORCH
-ORCH -->|점수 계산| CALC
-CALC -->|scores| ORCH
-ORCH -->|프롬프트 구성| HEXPROMPT
-HEXPROMPT -->|해석 생성| LLM
-ORCH -->|분석 저장| RDB
-
-%% 4) 자연어 검색
-ORCH -->|임베딩| EMB
-ORCH -->|벡터 저장/조회| VDB
-SEARCHAPI -->|벡터 검색| VDB
-
-%% 5) 간단 소개
-ORCH -->|요약 생성| LLM
-ORCH -->|소개 저장| RDB
 
 
