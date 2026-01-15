@@ -1,1 +1,1 @@
-1단계 
+## 1. [공통 도메인](https://github.com/100-hours-a-week/18-team-18TEAM-wiki/wiki/%5BFE%5D-%EA%B3%B5%ED%86%B5-%ED%85%8C%ED%81%AC%EC%8A%A4%ED%8E%99-%EC%9E%91%EC%84%B1)
