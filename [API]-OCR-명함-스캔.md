@@ -234,8 +234,39 @@ CER을 사용한다.
 | OCR 필드 추출 여부 | Field Extraction Rate |
 | OCR 문자열 정확도 | Character Error Rate (CER) |
 
-본 평가 구조는  
-서비스 환경에서의 실사용 신뢰성과  
-정량적인 성능 비교를 동시에 만족하도록 설계되었다.
+# AI Processing Pipeline
+
+본 문서는 사용자가 이미지를 입력했을 때  
+AI 시스템 내부에서 처리되는 **단일 파이프라인 흐름**을 단계별로 표현한다.
+
+각 단계는 **이전 단계의 출력물을 입력으로 받아 순차적으로 처리**되며,  
+중간 결과는 다음 단계로 전달된다.
+
+---
+
+## Pipeline Flow
+
+```mermaid
+flowchart LR
+
+A["📷 Image Input<br/>(Frontend)"]
+B["🧹 Data Preprocessing<br/>- Resize<br/>- Denoise<br/>- Normalize"]
+C["🧠 Feature Extraction<br/>(CNN / VLM Encoder)"]
+D["🔍 Classification<br/>Is Business Card?"]
+E["📐 Text Detection<br/>(Bounding Boxes)"]
+F["🔤 Text Recognition<br/>(OCR)"]
+G["🧩 LLM Structuring<br/>Text → JSON"]
+H["📦 Structured Output<br/>(Service Response)"]
+
+A --> B
+B --> C
+C --> D
+D -->|Valid| E
+D -->|Invalid| X["❌ Drop / Reject"]
+
+E --> F
+F --> G
+G --> H
+
 
 
