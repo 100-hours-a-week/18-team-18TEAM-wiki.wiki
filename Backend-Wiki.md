@@ -5,8 +5,9 @@
 
 <br />
 
-## [1단계 ERD](https://www.erdcloud.com/d/WQz8csSSN3qhmBWiE)<br/>
-## [2단계 API 설계도](https://docs.google.com/spreadsheets/d/1sQ5YQD2OJ2njCvVMVQhP2F8MNbLVkFZKdvzIqh84rAI/edit?gid=590387734#gid=590387734)
+## [ERD](https://www.erdcloud.com/d/WQz8csSSN3qhmBWiE)<br/>
+## [API 설계도](https://docs.google.com/spreadsheets/d/1sQ5YQD2OJ2njCvVMVQhP2F8MNbLVkFZKdvzIqh84rAI/edit?gid=590387734#gid=590387734)
+## [기술 검토 및 선정](https://west-music-49f.notion.site/CARO-BE-2e8ef42b9be1806688a1e75542d54145?source=copy_link)
 
 
 ## 목차
