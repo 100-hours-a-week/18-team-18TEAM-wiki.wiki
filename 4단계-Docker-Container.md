@@ -53,8 +53,7 @@
 - 이때, **제한된 클라우드 운영비 내에서 서비스 확장성과 신뢰성을 확보가 가능한 가상화 방식을 선정**하고자 함.
 
 ## 가상화 도구
-
-![image.png](attachment:b63d3b8c-1f01-4b22-8298-291cd83f6c37:image.png)
+<img width="100%" alt="image (4)" src="https://github.com/user-attachments/assets/c58591db-b5b2-42e4-a445-5043a1d41c05" />
 
 | **구분** | **VM** | **Container** |
 | --- | --- | --- |
