@@ -8,7 +8,10 @@
 ## [ERD](https://www.erdcloud.com/d/WQz8csSSN3qhmBWiE)<br/>
 ## [API 설계도](https://docs.google.com/spreadsheets/d/1sQ5YQD2OJ2njCvVMVQhP2F8MNbLVkFZKdvzIqh84rAI/edit?gid=590387734#gid=590387734)
 ## [기술 검토 및 선정](https://west-music-49f.notion.site/CARO-BE-2e8ef42b9be1806688a1e75542d54145?source=copy_link)
-
+## [도메인 테크스펙](https://west-music-49f.notion.site/2ebef42b9be180a98891fd2146df151a)
+<br />
+<br />
+<br />
 
 ## 목차
 > - [개발 일정](#개발-일정)
