@@ -1,10 +1,41 @@
-# 직무요약 API 개요
+# 직무분석 API 개요 (비동기)
 
 * **Base URL**: `/v1/job`
 * **응답 포맷**: `application/json`
 * **인증 방식**: Bearer Token (JWT)
 
-## 1) 직무요약 요청
+## API 서비스 전체 구조
+```mermaid
+sequenceDiagram
+    participant FE as Frontend
+    participant SB as Spring Backend
+    participant FA as FastAPI (Job Analysis Service)
+    participant DB as Job DB
+    participant LLM as LLM Engine
+
+    %% 직무분석 요청
+    FE ->> SB: 직무분석 요청
+    SB ->> FA: POST /v1/job/analyze
+
+    %% Job 생성
+    FA ->> DB: Job 생성 (status=PENDING)
+
+    %% 분석 처리
+    FA ->> LLM: 직무 요약 생성 요청
+    LLM -->> FA: 요약 결과
+    FA ->> DB: 결과 저장 (status=COMPLETED)
+
+    %% 결과 조회
+    FE ->> SB: 결과 조회 요청 (job_id)
+    SB ->> FA: GET /v1/job/analyze/{job_id}
+    FA ->> DB: Job 결과 조회
+    DB -->> FA: 직무 요약 결과
+    FA -->> SB: 응답 반환
+    SB -->> FE: 응답
+```
+---
+
+## 1) 직무분석 작업 생성 (비동기)
 
 ```
 POST /v1/job/analyze
@@ -14,16 +45,11 @@ POST /v1/job/analyze
 
 ```json
 {
-  "target": {"user_id": "u_2001"},
-  "profile": {
-    "company": "코코아",
-    "team": "비즈니스셋업스쿼드",
-    "role_title": "Backend Engineer",
-    "role_description": "신규 비즈니스 도메인 백엔드 설계와 운영",
-    "projects": [{"name": "정산 시스템", "summary": "정합성/배치 설계", "period_months": 6}],
-    "awards": [{"title": "사내 해커톤 우수상", "year": 2025}]
-  },
-  "reviews": [{"badges": ["신뢰높음"], "text": "장애 대응이 빠르고 커뮤니케이션이 좋음"}],
+  "company": "코코아",
+  "department": "비즈니스셋업스쿼드",
+  "role_title": "Backend Engineer",
+  "projects": [{"name": "정산 시스템", "summary": "정합성/배치 설계", "period_months": 6}],
+  "awards": [{"title": "사내 해커톤 우수상", "year": 2025}],
   "options": {"enable_llm": true, "output_language": "ko", "strict_json": true}
 }
 ```
@@ -32,21 +58,56 @@ POST /v1/job/analyze
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `target.user_id` | String | O | 내부 사용자 ID |
-| `profile.company` | String | X | 회사명 |
-| `profile.team` | String | X | 팀명 |
-| `profile.role_title` | String | X | 직무 타이틀 |
-| `profile.role_description` | String | X | 직무 설명 |
-| `profile.projects` | Object[] | X | 프로젝트 목록 |
-| `profile.awards` | Object[] | X | 수상 목록 |
-| `reviews` | Object[] | X | 리뷰 목록 |
+| `company` | String | O | 회사명 |
+| `department` | String | O | 부서명 |
+| `role_title` | String | O | 직무 타이틀 |
+| `projects` | Object[] | X | 프로젝트 목록 |
+| `awards` | Object[] | X | 수상 목록 |
 | `options.enable_llm` | Boolean | X | LLM 사용 여부 |
 | `options.output_language` | String | X | 출력 언어 (기본 `ko`) |
 | `options.strict_json` | Boolean | X | JSON 강제 여부 |
 
 ---
 
-## 2) 직무요약 응답
+### Response (202 Accepted)
+
+```json
+{
+  "message": "job_analysis_job_created",
+  "data": {
+    "job_id": "job_abc123",
+    "status": "PENDING"
+  }
+}
+```
+
+---
+
+## 2) 직무분석 상태 조회
+
+```
+GET /v1/job/analyze/{job_id}/status
+```
+
+### Response (200 OK)
+
+```json
+{
+  "message": "job_analysis_status",
+  "data": {
+    "job_id": "job_abc123",
+    "status": "PROCESSING"
+  }
+}
+```
+
+---
+
+## 3) 직무분석 결과 조회
+
+```
+GET /v1/job/analyze/{job_id}
+```
 
 ### Response (200 OK)
 
@@ -54,7 +115,6 @@ POST /v1/job/analyze
 {
   "message": "ok",
   "data": {
-    "user_id": "u_2001",
     "job_summary": {
       "lines": [
         "신규 사업 도메인의 백엔드 설계·운영 안정화를 맡는 역할",
@@ -75,6 +135,8 @@ POST /v1/job/analyze
 | ---: | --- | --- |
 | 400 | 잘못된 요청 파라미터 | `{ "message": "invalid_request", "data": null }` |
 | 401 | 인증 실패 | `{ "message": "unauthorized", "data": null }` |
+| 404 | Job 미존재 | `{ "message": "job_not_found", "data": null }` |
+| 409 | 분석 미완료 | `{ "message": "analysis_not_completed", "data": null }` |
 | 500 | 서버 내부 오류 | `{ "message": "internal_server_error", "data": null }` |
 
 ---
@@ -86,3 +148,14 @@ POST /v1/job/analyze
 | `job_summary.lines` | 직무 요약 두 줄 |
 | `job_summary.confidence` | 결과 신뢰도(0~1) |
 | `model_meta` | 사용 모델 메타 정보 |
+
+---
+
+## 직무분석 상태 정의
+
+| 상태 | 설명 |
+| --- | --- |
+| PENDING | 분석 대기 |
+| PROCESSING | 분석 진행 중 |
+| COMPLETED | 분석 완료 |
+| FAILED | 분석 실패 |
