@@ -246,21 +246,16 @@ AI 시스템 내부에서 처리되는 **단일 파이프라인 흐름**을 단�
 
 ## Pipeline Flow
 
-```mermaid
 flowchart LR
 
 A["📷 Image Input<br/>(Frontend)"]
-B["🧹 Data Preprocessing<br/>- Resize<br/>- Denoise<br/>- Normalize"]
-C["🧠 Feature Extraction<br/>(CNN / VLM Encoder)"]
 D["🔍 Classification<br/>Is Business Card?"]
 E["📐 Text Detection<br/>(Bounding Boxes)"]
 F["🔤 Text Recognition<br/>(OCR)"]
 G["🧩 LLM Structuring<br/>Text → JSON"]
 H["📦 Structured Output<br/>(Service Response)"]
 
-A --> B
-B --> C
-C --> D
+A --> D
 D -->|Valid| E
 D -->|Invalid| X["❌ Drop / Reject"]
 
