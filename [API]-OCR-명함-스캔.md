@@ -246,7 +246,7 @@ AI 시스템 내부에서 처리되는 **단일 파이프라인 흐름**을 단�
 
 ## Pipeline Flow
 
-mermaid 
+```mermaid 
 flowchart LR
 
 A["📷 Image Input<br/>(Frontend)"]
@@ -263,6 +263,7 @@ D -->|Invalid| X["❌ Drop / Reject"]
 E --> F
 F --> G
 G --> H
+```
 
 
 
