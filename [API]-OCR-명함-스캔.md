@@ -265,5 +265,185 @@ F --> G
 G --> H
 ```
 
+----
+
+# 모델 선정
+
+정확도 기준. 서비스 입장에서 ocr은 작은 글자 하나가 틀렸을 때 사용자 입장에서 쓰고 싶지 않아할 수 있겠다는 생각을 했다. 그래서 정확도를 최우선을 생각하고 여러 상황에서 ocr 모델을 테스트 해보았다.
+
+-----
+
+## 💿 사용 데이터셋
+
+![KakaoTalk_Photo_2026-01-15-14-28-40 010](https://github.com/user-attachments/assets/ada919fe-c3fb-4a1c-97c8-3360c48e603d)
+
+-> iPhone 17을 이용해서 촬영
+
+------
+
+### 1️⃣ iPhone 17 (4284 × 5712) – 정상적인 이미지
+
+**Inference Time**
+
+| Model          | Inference Time (s) |
+| -------------- | -----------------: |
+| Qwen-2.5-VL-7B |             10.049 |
+| Qwen-2.5-VL-3B |             10.077 |
+| Qwen-3-VL-2B   |            539.377 |
+
+**Field-wise Error Rate**
+
+| Field        |     7B | 3B | 2B |
+| ------------ | -----: | -: | -: |
+| Name         |      0 |  0 |  0 |
+| Email        |      0 |  0 |  0 |
+| Cell Phone   | 0.1818 |  0 |  0 |
+| Office Phone | 0.1538 |  0 |  0 |
+
+**7B 모델 출력 결과 해석**
 
 
+7B 모델의 전화번호 인식 결과를 살펴보면,
+다음과 같은 출력 형태를 확인할 수 있다.
+
+"company_phone": "02-880-1715",
+"mobile_phone": "010-5613-5620"
+
+
+반면, 실제 명함에 기재된 원본 전화번호 형식은 다음과 같다.
+
+"company_phone": "02 880 1715",
+"mobile_phone": "010 5613 5620"
+
+**결과 분석**
+
+
+7B 모델은 전화번호에 포함된 숫자 자체를 잘못 인식하지는 않았으나,
+출력 과정에서 구분 기호(-)를 모델이 임의로 생성하여
+전화번호 형식을 재구성한 것으로 확인되었다.
+
+즉, 이는 OCR 인식 오류가 아닌 출력 포맷 차이에 따른 결과이며,
+숫자 시퀀스의 의미적 정보는 정확하게 보존되고 있다.
+
+-------
+
+### 2️⃣ iPhone 17 (4284 × 5712) – 흔들린 이미지
+
+![shake](https://github.com/user-attachments/assets/b266b132-3d33-48e5-8d7a-e0d88a8ef811)
+
+**Inference Time**
+
+| Model          | Inference Time (s) |
+| -------------- | -----------------: |
+| Qwen-2.5-VL-7B |             10.025 |
+| Qwen-2.5-VL-3B |             10.144 |
+| Qwen-3-VL-2B   |            540.401 |
+
+
+**Field-wise Error Rate**
+
+| Field        |     7B |     3B |     2B |
+| ------------ | -----: | -----: | -----: |
+| Name         |      0 |      1 |      0 |
+| Email        |  0.125 | 0.4583 | 0.0417 |
+| Cell Phone   | 0.2727 | 0.8182 |      0 |
+| Office Phone | 0.3846 | 0.6154 |      0 |
+
+-> 7B의 결과가 가장 좋게 나왔다.
+
+------
+
+### 3️⃣ iPhone 17 (1713 × 1285) – 해상도 낮은 이미지
+
+![degraded_scale_0 3](https://github.com/user-attachments/assets/749dbfa3-7988-42f1-b2bc-cdbbbf0db231)
+
+
+**Inference Time**
+
+| Model          | Inference Time (s) |
+| -------------- | -----------------: |
+| Qwen-2.5-VL-7B |              9.946 |
+| Qwen-2.5-VL-3B |             10.074 |
+| Qwen-3-VL-2B   |            542.070 |
+
+
+**Field-wise Error Rate**
+
+| Field        | 7B | 3B |     2B |
+| ------------ | -: | -: | -----: |
+| Name         |  0 |  0 |      0 |
+| Email        |  0 |  0 | 0.0417 |
+| Cell Phone   |  0 |  0 |      0 |
+| Office Phone |  0 |  0 |      0 |
+
+------
+
+### 4️⃣ iPhone 17 (1142 × 856) – 해상도 낮은 이미지
+
+![degraded_scale_0 2](https://github.com/user-attachments/assets/c9b2005f-1640-48a8-933e-051bc236d69e)
+
+
+**Inference Time**
+
+| Model          | Inference Time (s) |
+| -------------- | -----------------: |
+| Qwen-2.5-VL-7B |              9.962 |
+| Qwen-2.5-VL-3B |             10.298 |
+| Qwen-3-VL-2B   |            538.398 |
+
+
+**Field-wise Error Rate**
+
+| Field        | 7B | 3B |     2B |
+| ------------ | -: | -: | -----: |
+| Name         |  0 |  0 |      0 |
+| Email        |  0 |  0 | 0.0417 |
+| Cell Phone   |  0 |  0 |      0 |
+| Office Phone |  0 |  0 |      0 |
+
+
+--------
+
+### 5️⃣ iPhone 17 (571 × 428) – 해상도 낮은 이미지
+
+![degraded_scale_0 1](https://github.com/user-attachments/assets/45c93f89-ea31-4362-86e9-958c42474a59)
+
+
+**Inference Time**
+
+| Model          | Inference Time (s) |
+| -------------- | -----------------: |
+| Qwen-2.5-VL-7B |              8.600 |
+| Qwen-2.5-VL-3B |              9.886 |
+| Qwen-3-VL-2B   |             12.366 |
+
+**Field-wise Error Rate**
+
+| Field        |    7B |     3B |     2B |
+| ------------ | ----: | -----: | -----: |
+| Name         | 0.333 |      1 |      1 |
+| Email        |     1 | 0.7917 | 0.7917 |
+| Cell Phone   |     1 | 1.0909 | 1.0909 |
+| Office Phone |     1 | 0.6923 | 0.6923 |
+
+-> 세 모델에 대해서 이 수치가 가장 의미 없다고 생각했다. 이유는 모델이 글자 인식을 원본가 아주 다르게 해 ocr 사용의 의미가 없어지기 때문에 571 × 428 해상도는 ocr이 의미가 없어진다고 생각한다.
+
+-----
+
+**최종 모델 선정: Qwen-2.5-VL-3B**
+
+실험 결과를 종합적으로 분석한 결과,
+본 서비스에서는 Qwen-2.5-VL-3B 모델을 최종 OCR 모델로 선택하였다.
+
+우선, 3B 모델은 단일 추론 기준으로는 7B 모델 대비 다소 느린 경향을 보였으나,
+vLLM을 inference backend로 사용함으로써 요청 batching과 GPU 메모리 관리 측면에서
+추론 속도와 메모리 효율을 유의미하게 개선할 수 있음을 확인하였다.
+
+또한 3B 모델은 7B 모델 대비 기본 VRAM 사용량과 추론 시 Peak VRAM 사용량이 더 낮아,
+GPU 단위 과금 환경(RunPod)에서 동일한 GPU 사양으로 더 많은 요청을 처리할 수 있는 여지를 가진다.
+이는 곧 장기적인 서비스 운영 비용 절감으로 이어질 수 있다.
+
+정확도 측면에서는,
+3B 모델이 7B 모델 대비 일부 케이스에서 성능 저하를 보이기는 하나,
+전체 OCR 결과를 기준으로 보았을 때 정확도가 월등하게 떨어진다고 판단할 수준은 아니며,
+명함 OCR 서비스의 요구 수준을 충분히 만족한다고 판단하였다.
