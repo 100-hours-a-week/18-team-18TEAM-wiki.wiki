@@ -28,7 +28,11 @@
 ## 개발 일정
 | 기간 | 주요 작업 |
 |------|-------------|
-| MM/DD ~ | 작업 내용 작성 |
+| 1/19~2/1| MVP 개발 |
+| 2/2~2/8 | 1차 배포 및 출시 |
+| 2/9~3/1 ~ | V2 개발 |
+| 3/2~3/22 ~ | V3 개발 |
+| 3/23~3/26 ~ | 문서 정리 시간 |
 
 <br />
 
@@ -84,16 +88,14 @@ import 순서 |
 
 타입 | 설명
 -- | --
-build | 
-chore | 
-content | 
-docs | 
-feat | 
-fix | 
-refactor | 
-style | 
-test | 
-deploy | 
+
+chore | 유지보수 관련 작업
+docs | 문서 수정
+feat | 기능 추가
+fix | 버그 수정
+refactor | 리팩토링
+test | 테스트 코드 작성
+deploy | 배포
 
 #### 커밋 메시지 형식
 <pre><code>type: 제목 (#이슈번호)
@@ -105,7 +107,11 @@ deploy |
 예시
 <pre><code>feat: 기능 요약 (#이슈번호)
 
-기능에 대한 간단한 설명 추가
+[밑은 변경 요소가 여러 개 일 경우 작성]
+changes: 
+로그인
+application.yml (requirements.txt, package.json)에 cors 추가
+(변경 사항 명시, 설정 파일 변경은 다른 변경 사항) 
 
 </code></pre>
 
