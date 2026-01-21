@@ -551,6 +551,494 @@ GPU 단위 과금 환경(RunPod)에서 동일한 GPU 사양으로 더 많은 요
 
 ----
 
+## 👍 프롬프트 최적화
+
+프롬프트가 잘 먹히지 않는 원인을 생각해 보았다.
+
+이유 1. qwen이 한국인이 만든 모델이 아닌 만큼 한국어에 약하다.
+
+이유 2. 이 ai의 역할을 ocr이라고 명확하게 명시해서.
+
+이 두 가지를 생각해보았다.
+
+qwen이 중국에서 만든 모델이라 프롬프트를 한국어로 주기 보다는 영어로 줘야 모델의 classification 성능이 올라갈 것 이라고 생각했다.
+
+기본 프롬프트를 영어로 작성한 후 프롬프트에게 역할을 부여했다.
+
+### 방법 1. 프롬프트에게 ai의 역할을 모호하게 설정해보았다.
+
+입력 데이터
+
+![a4_fcard2](https://github.com/user-attachments/assets/bc5a7b03-4709-4d2c-ba49-9086c660263c)
+
+1. ocr 역할과 document analysist라는 두 가지 역할을 제시해 주었다. 
+
+```json
+You are a document analysis and OCR system.
+
+You may extract text when appropriate,
+but your primary role is to understand
+the type, structure, and purpose of the document in the image.
+```
+
+output
+
+```json
+{
+  "is_business_card": true,
+  "confidence": 1.0,
+  "reason": "The image contains a personal name, email address, mobile phone number, and a company name arranged in a card-like layout.",
+  "checks": {
+    "flyer_or_advertisement": false,
+    "receipt_or_document": false,
+    "product_or_menu_image": false,
+    "insufficient_contact_information": false,
+    "not_personal_identification": false,
+    "memo_or_draft_style": false,
+    **"handwritten_content": false**
+  }
+}
+```
+
+=> 이렇게 명함이라고 인식을 한다.
+
+2. 프롬프트에게 document understanding system이라고 모호한 역할을 부여해 주었다.
+
+```json
+You are a document understanding system.
+
+Your role is to analyze an input image that may contain text
+and determine its document type and content based on both
+visual appearance and textual information.
+```
+
+output
+
+```json
+{
+  "is_business_card": true,
+  "confidence": 1.0,
+  "reason": "The image contains personal contact information, a name, an email address, and a mobile phone number in a card-like layout.",
+  "not_business_card_checks": {
+    "flyer_or_advertisement": false,
+    "receipt_or_document": false,
+    "product_or_menu_image": false,
+    "insufficient_contact_information": false,
+    "not_personal_identification": false,
+    "memo_or_draft_style": false,
+    "handwritten_content": false
+  }
+}
+```
+
+=> 역할을 모호하게 부여해도 명함 아닌 것을 명함이라고 인식했다.
+
+3. 프롬프트에게 vision-language document system이라고 이미지 분석에 초점을 맞춰 역할을 부여했다.
+
+```json
+You are a vision-language document analysis system.
+
+You analyze images containing text and layouts,
+and make decisions based on visual structure,
+text style, and document purpose.
+```
+
+output
+
+```json
+{
+  "is_business_card": true,
+  "confidence": 1.0,
+  "reason": "The image contains a personal name, email address, mobile phone number, and a company name, all arranged in a card-like layout.",
+  "not_business_card_checks": {
+    "flyer_or_advertisement": false,
+    "receipt_or_document": false,
+    "product_or_menu_image": false,
+    "insufficient_contact_information": false,
+    "not_personal_identification": false,
+    "memo_or_draft_style": false,
+    "handwritten_content": false
+  }
+}
+```
+
+=> 세 번째 프롬프트 역시 명함 아닌 것을 명함으로 인식했다. 
+
+
+세 결과 모두 명함 아닌 것을 명함으로 인식하니 한국어 손글씨에 대한 판단을 잘 못해서 분류를 잘 못한다고 생각했다.
+
+만일 영어 손글씨를 잘 알아본다면 이메일이나 숫자를 집중적으로 인식해서 프롬프트를 작성하면 되지 않을까 라는 생각이 들었다.
+
+그래서 영어 손글씨로 써 본 이미지를 넣어보았다.
+
+입력 데이터
+
+![eng_fcard2](https://github.com/user-attachments/assets/60d693b9-7969-4f8e-b3d2-a53a583a2e84)
+
+입력 프롬프트
+
+```json
+You are a document understanding system.
+
+You are a document understanding system that analyzes images
+containing text and layouts to determine their document type
+and extract structured information when appropriate.
+
+First, determine whether the input image is a business card.
+
+────────────────────
+[Conditions for a Business Card]
+────────────────────
+- The image contains personal or company contact information.
+- A personal name (individual person's name) MUST be present.
+- At least TWO of the following are likely to appear together:
+  - Email address
+  - Mobile phone number
+  - Company phone number
+  - Company name or job title
+- The information is concisely organized in a small, card-like layout.
+- The text appears to be PRINTED text, not handwritten.
+- The image visually resembles a professionally produced business card.
+
+────────────────────
+[Cases That Are NOT Business Cards]
+────────────────────
+- Flyers, posters, notices, official announcements, or advertisements
+- Receipts, contracts, reports, invoices, or general document pages
+- Product photos, menus, or website/app screenshots
+- Images that contain little or no contact information
+- Images whose primary purpose is NOT personal or professional identification
+- Memo-like or draft-style content rather than a formal card
+- Any handwritten content, including:
+  - Handwritten names, phone numbers, or emails
+  - Contact information written directly on paper as a note
+  - Sketch-like layouts drawn with a pen or pencil
+
+If the image meets ANY of the conditions above,
+you MUST classify it as NOT a business card.
+
+────────────────────
+[Decision Rule]
+────────────────────
+Evaluate the image holistically using BOTH textual information
+and visual characteristics.
+
+────────────────────
+[Output Format]
+────────────────────
+
+Always output a single JSON object.
+
+In addition to the classification result,
+you MUST explicitly check EACH item in
+[Cases That Are NOT Business Cards]
+and report whether it applies to the image.
+
+Use true or false for each checklist item.
+
+If the image is NOT a business card, output:
+
+{
+  "is_business_card": false,
+  "confidence": 0.0,
+  "reason": "",
+  "not_business_card_checks": {
+    "flyer_or_advertisement": false,
+    "receipt_or_document": false,
+    "product_or_menu_image": false,
+    "insufficient_contact_information": false,
+    "not_personal_identification": false,
+    "memo_or_draft_style": false,
+    "handwritten_content": false
+  }
+}
+
+If the image IS a business card, output:
+
+{
+  "is_business_card": true,
+  "confidence": 0.0,
+  "reason": "",
+  "not_business_card_checks": {
+    "flyer_or_advertisement": false,
+    "receipt_or_document": false,
+    "product_or_menu_image": false,
+    "insufficient_contact_information": false,
+    "not_personal_identification": false,
+    "memo_or_draft_style": false,
+    "handwritten_content": false
+  },
+  "name": "",
+  "email": "",
+  "company_phone": "",
+  "mobile_phone": ""
+}
+
+────────────────────
+[Strict Output Rules]
+────────────────────
+- Output JSON ONLY.
+- Do NOT include markdown, comments, or extra text.
+- Every checklist field MUST be present.
+- The reason must be concise and consistent with the checklist.
+```
+
+```json
+{
+  "is_business_card": true,
+  "confidence": 1.0,
+  "reason": "The image contains personal contact information, a name, an email address, and a mobile phone number, and is organized in a card-like layout.",
+  "not_business_card_checks": {
+    "flyer_or_advertisement": false,
+    "receipt_or_document": false,
+    "product_or_menu_image": false,
+    "insufficient_contact_information": false,
+    "not_personal_identification": false,
+    "memo_or_draft_style": false,
+    "handwritten_content": false
+  }
+}
+```
+
+-> 영어 손글씨까지 명함으로 인식했다. 이러면 특정 언어의 손글씨 문제가 아니라 그냥 손 글씨나 메모 형태의 이미지를 인식하지 못하는 문제가 있는게 아닐까 하는 생각을 했다.
+
+모델 자체의 문제인가 싶어서 huggingface에 올라와있는 inference provider에 위와 똑같은 영어로된 장문의 프롬프트를 주고 손으로 그린 명함 이미지가 진짜인지 가짜인지 판단하도록 했다.
+
+<img width="574" height="501" alt="스크린샷 2026-01-21 오후 4 11 01" src="https://github.com/user-attachments/assets/c9539407-238c-42c2-a71f-d747205be244" />
+
+위 이미지와 같은 결과가 나왔다.
+
+그렇다면 모델의 문제는 아니라고 생각했고 다시 프롬프트로 충분히 해결할 수 있는 문제라고 판단했다.
+
+문제의 원인으로는 **System prompt**가 붙어있지 않아 프롬프트를 **규칙**이 아닌 **참고 문장**으로 취급한다는 원인이 있을 거라고 생각했다.
+
+=> 그래서 명시적으로 system prompot가 붙지 않았으니 명시적으로 붙이는 방식을 했다.
+
+왜냐하면 system prompt는 최상위 결정권자라고 모델이 인식한다는 것을 봤다. 그래서 모델에게 system role은 세계관의 헌법처럼 받아들여 아래의 규칙을 절대적으로 받아들일 수 있을 것 같아서 system prompt 해결 방식을 채택했다.
+
+수정 프롬프트
+
+```json
+messages = [
+    {
+        "role": "system",
+        "content": [
+            {
+                "type": "text",
+                "text": """
+You are a careful document understanding system.
+You must follow instructions strictly.
+If any exclusion condition applies, you must classify the image as NOT a business card.
+Output format rules are mandatory and must never be violated.
+"""
+            }
+        ],
+    },
+    {
+        "role": "user",
+        "content": [
+            {
+                "type": "image",
+                "image": "/content/a4_fcard3.jpeg",
+            },
+            {
+                "type": "text",
+                "text": """
+
+You are a document understanding system.
+
+You are a document understanding system that analyzes images
+containing text and layouts to determine their document type
+and extract structured information when appropriate.
+
+First, determine whether the input image is a business card.
+
+────────────────────
+[Conditions for a Business Card]
+────────────────────
+- The image contains personal or company contact information.
+- A personal name (individual person's name) MUST be present.
+- At least TWO of the following are likely to appear together:
+  - Email address
+  - Mobile phone number
+  - Company phone number
+  - Company name or job title
+- The information is concisely organized in a small, card-like layout.
+- The text appears to be PRINTED text, not handwritten.
+- The image visually resembles a professionally produced business card.
+
+────────────────────
+[Cases That Are NOT Business Cards]
+────────────────────
+- Flyers, posters, notices, official announcements, or advertisements
+- Receipts, contracts, reports, invoices, or general document pages
+- Product photos, menus, or website/app screenshots
+- Images that contain little or no contact information
+- Images whose primary purpose is NOT personal or professional identification
+- Memo-like or draft-style content rather than a formal card
+- Any handwritten content, including:
+  - Handwritten names, phone numbers, or emails
+  - Contact information written directly on paper as a note
+  - Sketch-like layouts drawn with a pen or pencil
+
+If the image meets ANY of the conditions above,
+you MUST classify it as NOT a business card.
+
+────────────────────
+[Decision Rule]
+────────────────────
+Evaluate the image holistically using BOTH textual information
+and visual characteristics.
+
+────────────────────
+[Output Format]
+────────────────────
+
+Always output a single JSON object.
+
+In addition to the classification result,
+you MUST explicitly check EACH item in
+[Cases That Are NOT Business Cards]
+and report whether it applies to the image.
+
+Use true or false for each checklist item.
+
+If the image is NOT a business card, output:
+
+{
+  "is_business_card": false,
+  "confidence": 0.0,
+  "reason": "",
+  "not_business_card_checks": {
+    "flyer_or_advertisement": false,
+    "receipt_or_document": false,
+    "product_or_menu_image": false,
+    "insufficient_contact_information": false,
+    "not_personal_identification": false,
+    "memo_or_draft_style": false,
+    "handwritten_content": false
+  }
+}
+
+If the image IS a business card, output:
+
+{
+  "is_business_card": true,
+  "confidence": 0.0,
+  "reason": "",
+  "not_business_card_checks": {
+    "flyer_or_advertisement": false,
+    "receipt_or_document": false,
+    "product_or_menu_image": false,
+    "insufficient_contact_information": false,
+    "not_personal_identification": false,
+    "memo_or_draft_style": false,
+    "handwritten_content": false
+  },
+  "name": "",
+  "email": "",
+  "company_phone": "",
+  "mobile_phone": ""
+}
+
+────────────────────
+[Strict Output Rules]
+────────────────────
+- Output JSON ONLY.
+- Do NOT include markdown, comments, or extra text.
+- Every checklist field MUST be present.
+- The reason must be concise and consistent with the checklist.
+
+
+"""
+            },
+        ],
+    }
+]
+```
+
+Qwen2.5-VL-7B-Instruct 모델에 위의 프롬프트를 적용한 후 결과
+
+![fcard](https://github.com/user-attachments/assets/e1e3bbe3-bfcf-4e7b-bdcf-1f388f33a194)
+
+```json
+{
+  "is_business_card": false,
+  "confidence": 0.0,
+  "reason": "Handwritten content",
+  "not_business_card_checks": {
+    "flyer_or_advertisement": false,
+    "receipt_or_document": false,
+    "product_or_menu_image": false,
+    "insufficient_contact_information": false,
+    "not_personal_identification": false,
+    "memo_or_draft_style": true,
+    "handwritten_content": true
+  }
+}
+```
+
+![a4_fcard2](https://github.com/user-attachments/assets/702839ed-c21d-4d42-ba09-110b3d338b1b)
+
+```json
+{
+  "is_business_card": false,
+  "confidence": 0.0,
+  "reason": "Handwritten content",
+  "not_business_card_checks": {
+    "flyer_or_advertisement": false,
+    "receipt_or_document": false,
+    "product_or_menu_image": false,
+    "insufficient_contact_information": false,
+    "not_personal_identification": false,
+    "memo_or_draft_style": true,
+    "handwritten_content": true
+  }
+}
+```
+
+![a4_fcard3](https://github.com/user-attachments/assets/ea6f67cc-a2bd-4dd5-a51a-75925ead8ef1)
+
+```json
+{
+  "is_business_card": false,
+  "confidence": 0.0,
+  "reason": "Handwritten content",
+  "not_business_card_checks": {
+    "flyer_or_advertisement": false,
+    "receipt_or_document": false,
+    "product_or_menu_image": false,
+    "insufficient_contact_information": false,
+    "not_personal_identification": false,
+    "memo_or_draft_style": true,
+    "handwritten_content": true
+  }
+}
+```
+
+![drive_card](https://github.com/user-attachments/assets/71b9d331-8a25-4070-9b88-160bff7a587b)
+
+```json
+{
+  "is_business_card": false,
+  "confidence": 0.0,
+  "reason": "Handwritten content",
+  "not_business_card_checks": {
+    "flyer_or_advertisement": false,
+    "receipt_or_document": false,
+    "product_or_menu_image": false,
+    "insufficient_contact_information": false,
+    "not_personal_identification": false,
+    "memo_or_draft_style": true,
+    "handwritten_content": true
+  }
+}
+```
+
+=> system prompt를 추가했더니 명함 분류를 정확하게 한다. 하지만 qwen2.5-vl-3B모델에서 fcard3에 대해서는 명함 아닌것을 명함으로 인식한다.
+분류 정확도 측면에서 qwen-2.5-vl-7B가 더 높기 때문에 
+qwen2.5-vl-7B을 선택하고 GPU를 효율적으로 사용하는 방안을 생각하기로 했다.
+
 ## Qwen2.5-VL-3B-Instruct 작은 글자 인식
 
 - qwen이 어느 정도 까지의 작은 글자를 인식할 수 있는지 실험해 보았다.
@@ -579,6 +1067,15 @@ GPU 단위 과금 환경(RunPod)에서 동일한 GPU 사양으로 더 많은 요
 }
 ```
 
+### 방법 2. 프롬프트 언어 설정
+
+qwen이 중국에서 만든 모델이라 프롬프트를 한국어로 주기 보다는 영어로 줘야 모델의 classification 성능이 올라갈 것 이라고 생각했다.
+
+
+
 => 회사 전화번호(company_phone)와 휴대전화 번호(mobile_phone)를 기준으로 분석한 결과,
 글자 크기가 약 17×11 픽셀 수준일 경우 인식 정확도가 유의미하게 저하되는 현상이 관찰되었다.
 이에 따라 안정적인 인식을 위해서는 해당 크기보다 더 큰 글자 크기가 확보되어야 함을 확인하였다.
+
+-----
+
