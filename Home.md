@@ -112,4 +112,4 @@
 - [Frontend Wiki 바로가기](./Frontend-Wiki)
 - [Backend Wiki 바로가기](./Backend-Wiki)
 - [AI Wiki 바로가기](./AI-Wiki)
-- [Cloud Wiki 바로가기](./Cloud-Wiki)
+- [Cloud Wiki 바로가기](https://github.com/100-hours-a-week/18-team-18TEAM-cloud/wiki)
