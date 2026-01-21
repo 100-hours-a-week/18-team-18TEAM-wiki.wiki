@@ -4,7 +4,7 @@
 ## 📖 Wiki 홈
 - [AI Wiki](./AI-Wiki)
 - [Backend Wiki](./Backend-Wiki)
-- [Cloud Wiki](./Cloud-Wiki)
+- [Cloud Wiki](https://github.com/100-hours-a-week/18-team-18TEAM-cloud/wiki)
 - [Frontend Wiki](./Frontend-Wiki)
 
 ## 📌 Links
