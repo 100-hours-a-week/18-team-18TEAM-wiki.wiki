@@ -1039,6 +1039,133 @@ Qwen2.5-VL-7B-Instruct 모델에 위의 프롬프트를 적용한 후 결과
 분류 정확도 측면에서 qwen-2.5-vl-7B가 더 높기 때문에 
 qwen2.5-vl-7B을 선택하고 GPU를 효율적으로 사용하는 방안을 생각하기로 했다.
 
+## Qwen2.5-VL-7B-Instruct 최적의 토큰 수 찾기
+
+qwen은 이미지를 28x28로 나눠서 나온 픽셀수? 가 하나의 패치카 된다. 그러니까 448x448을 28x28로 나눠봤을 때 256개가 나올 텐데 그 256이 token 수가 된다.
+그렇다면 해상도가 높을수록 token수가 많아질텐데 token수가 많아지면 모델에 부담이 된다. 이 말은 모델이 처리해야 하는 token수가 많아진다는 것이다. 그렇다면 메모리 효율이 떨어질 것이고 서비스의 품질은 안 좋아 질 것이다. 
+
+그래서 최적의 max_pixel과 min_pixel을 찾아 이 max와 min 사이의 범위로 이미지 크기를 조절하도록 하여 메모리 효율을 올려볼 것이다.
+
+입력 이미지
+
+![KakaoTalk_Photo_2026-01-15-14-28-40 010](https://github.com/user-attachments/assets/f5eb0dee-9b40-48e1-ba89-0f236c090577)
+
+해상도: 4284x5712
+
+**baseline**
+
+<head></head>
+Field | Type | Value | Description
+-- | -- | -- | --
+inference_time | Float (seconds) | 12.765 | 모델 추론에 소요된 총 시간 (Vision Encoder + Decoder)
+peak_vram | Float (MB) | 19536.91 | 추론 중 GPU에서 사용된 최대 VRAM
+current_vram | Float (MB) | 16115.76 | 추론 종료 시점의 GPU VRAM 사용량
+
+이미지 사이지를 스케일 별로 줄였을 때의 결과
+
+======================================
+🔎 Scale = 1.0
+🖼️ Resolution: (5712, 4284)
+OCR Output:
+['{\n  "is_business_card": true,\n  "name": "박정현",\n  "email": "[park.jeonghyun@snu.ac.kr](mailto:park.jeonghyun@snu.ac.kr)",\n  "company_phone": "02 880 1715",\n  "mobile_phone": "010 5613 5620"\n}<|im_end|>']
+⏱️ OCR Inference Time: 9.925 seconds
+🔥 Peak VRAM usage: 19546.74 MB
+📌 Current VRAM usage: 16126.67 MB
+
+======================================
+🔎 Scale = 0.75
+🖼️ Resolution: (4284, 3213)
+OCR Output:
+['{\n  "is_business_card": true,\n  "name": "박정현",\n  "email": "[park.jeonghyun@snu.ac.kr](mailto:park.jeonghyun@snu.ac.kr)",\n  "company_phone": "02 880 1715",\n  "mobile_phone": "010 5613 5620"\n}<|im_end|>']
+⏱️ OCR Inference Time: 9.868 seconds
+🔥 Peak VRAM usage: 19546.74 MB
+📌 Current VRAM usage: 16126.67 MB
+
+======================================
+🔎 Scale = 0.5
+🖼️ Resolution: (2856, 2142)
+OCR Output:
+['{\n  "is_business_card": true,\n  "name": "박정현",\n  "email": "[park.jeonghyun@snu.ac.kr](mailto:park.jeonghyun@snu.ac.kr)",\n  "company_phone": "02 880 1715",\n  "mobile_phone": "010 5613 5620"\n}<|im_end|>']
+⏱️ OCR Inference Time: 5.979 seconds
+🔥 Peak VRAM usage: 17722.24 MB
+📌 Current VRAM usage: 15975.42 MB
+
+======================================
+🔎 Scale = 0.35
+🖼️ Resolution: (1999, 1499)
+OCR Output:
+['{\n  "is_business_card": true,\n  "name": "박정현",\n  "email": "[park.jeonghyun@snu.ac.kr](mailto:park.jeonghyun@snu.ac.kr)",\n  "company_phone": "02 880 1715",\n  "mobile_phone": "010 5613 5620"\n}<|im_end|>']
+⏱️ OCR Inference Time: 4.332 seconds
+🔥 Peak VRAM usage: 16873.00 MB
+📌 Current VRAM usage: 15904.96 MB
+
+======================================
+🔎 Scale = 0.25
+🖼️ Resolution: (1428, 1071)
+OCR Output:
+['{\n  "is_business_card": true,\n  "name": "박정현",\n  "email": "[park.jeonghyun@snu.ac.kr](mailto:park.jeonghyun@snu.ac.kr)",\n  "company_phone": "02-880-1715",\n  "mobile_phone": "010-5613-5620"\n}<|im_end|>']
+⏱️ OCR Inference Time: 3.530 seconds
+🔥 Peak VRAM usage: 16462.40 MB
+📌 Current VRAM usage: 15870.87 MB
+
+======================================
+🔎 Scale = 0.2
+🖼️ Resolution: (1142, 856)
+OCR Output:
+['{\n  "is_business_card": true,\n  "name": "박정현",\n  "email": "[parkjeonghyun@snu.ac.kr](mailto:parkjeonghyun@snu.ac.kr)",\n  "company_phone": "02 880 1715",\n  "mobile_phone": "010 5613 5620"\n}<|im_end|>']
+⏱️ OCR Inference Time: 3.192 seconds
+🔥 Peak VRAM usage: 16313.62 MB
+📌 Current VRAM usage: 15849.09 MB
+
+======================================
+🔎 Scale = 0.15
+🖼️ Resolution: (856, 642)
+OCR Output:
+['{\n  "is_business_card": true,\n  "name": "박정현",\n  "email": "[parkjeonghyun@snu.ac.kr](mailto:parkjeonghyun@snu.ac.kr)",\n  "company_phone": "02 880 1715",\n  "mobile_phone": "010 5613 5620"\n}<|im_end|>']
+⏱️ OCR Inference Time: 3.042 seconds
+🔥 Peak VRAM usage: 16192.06 MB
+📌 Current VRAM usage: 15839.06 MB
+
+======================================
+🔎 Scale = 0.1
+🖼️ Resolution: (571, 428)
+OCR Output:
+['{\n  "is_business_card": true,\n  "name": "박정현",\n  "email": "[park.jeonghyun@seoul.ac.kr](mailto:park.jeonghyun@seoul.ac.kr)",\n  "company_phone": "02-1234-5678",\n  "mobile_phone": "010-1234-5678"\n}<|im_end|>']
+⏱️ OCR Inference Time: 2.966 seconds
+🔥 Peak VRAM usage: 16100.84 MB
+📌 Current VRAM usage: 15831.63 MB
+
+======================================
+🔎 Scale = 0.075
+🖼️ Resolution: (428, 321)
+OCR Output:
+['{\n  "is_business_card": true,\n  "name": "정현",\n  "email": "",\n  "company_phone": "",\n  "mobile_phone": ""\n}<|im_end|>']
+⏱️ OCR Inference Time: 1.454 seconds
+🔥 Peak VRAM usage: 16070.70 MB
+📌 Current VRAM usage: 15829.21 MB
+
+======================================
+🔎 Scale = 0.05
+🖼️ Resolution: (285, 214)
+OCR Output:
+['{\n  "is_business_card": true,\n  "name": "박정현",\n  "email": "[park.jeonghyun@company.com](mailto:park.jeonghyun@company.com)",\n  "company_phone": "02-1234-5678",\n  "mobile_phone": "010-1234-5678"\n}<|im_end|>']
+⏱️ OCR Inference Time: 2.837 seconds
+🔥 Peak VRAM usage: 16052.57 MB
+📌 Current VRAM usage: 15827.67 MB
+
+=> 내 생각 마지노선: Scale = 0.25 비율로 잘랐을 때의 해상도
+
+이유: 일단 ocr 추출했을 때 정확도가 baseline과 비교했을 때 낮아지지 않음.
+'-'만 추가되었는데 내용상으로 틀린 내용은 없음
+그 아래 0.2는 park.에서 .을 인식하지를 못함 이 작은 부분까지 인식 가능한 0.25가 마지노선이라고 생각했다.
+
+-> vlm 모델 자체에서 28x28로 patch를 나눈다면 28에게 나누어 떨어지도록 해상도를 맞추는게 낫겠지?
+
+그렇다면
+1428x1071이게 max_pixel이니까 28로 나눠지는 수를 찾은 다음 
+14xx * 28* 28 이랑 10xx * 28 * 28 을 설정한 다음 다시 peak_vram을 측정하고 cer도 측정하고 ocr inference time을 측정하면 
+
+
 ## Qwen2.5-VL-3B-Instruct 작은 글자 인식
 
 - qwen이 어느 정도 까지의 작은 글자를 인식할 수 있는지 실험해 보았다.
@@ -1066,12 +1193,6 @@ qwen2.5-vl-7B을 선택하고 GPU를 효율적으로 사용하는 방안을 생�
   "mobile_phone": "010-9613-5600"
 }
 ```
-
-### 방법 2. 프롬프트 언어 설정
-
-qwen이 중국에서 만든 모델이라 프롬프트를 한국어로 주기 보다는 영어로 줘야 모델의 classification 성능이 올라갈 것 이라고 생각했다.
-
-
 
 => 회사 전화번호(company_phone)와 휴대전화 번호(mobile_phone)를 기준으로 분석한 결과,
 글자 크기가 약 17×11 픽셀 수준일 경우 인식 정확도가 유의미하게 저하되는 현상이 관찰되었다.
