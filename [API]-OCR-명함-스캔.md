@@ -1199,4 +1199,6 @@ OCR Output:
 이에 따라 안정적인 인식을 위해서는 해당 크기보다 더 큰 글자 크기가 확보되어야 함을 확인하였다.
 
 -----
+![KakaoTalk_Photo_2026-01-15-14-28-40 008](https://github.com/user-attachments/assets/ba82fca4-b3a1-4e6e-aa07-4f1a9e87e228)
+
 
