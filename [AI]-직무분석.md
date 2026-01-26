@@ -2,7 +2,7 @@
 
 * **Base URL**: `/v1/job`
 * **응답 포맷**: `application/json`
-* **인증 방식**: 
+* **인증 방식**: x
 
 ## API 서비스 전체 구조
 ```mermaid
@@ -48,9 +48,9 @@ POST /v1/job/analyze
   "user_id": 123,
   "company": "코코아",
   "department": "비즈니스셋업스쿼드",
-  "role_title": "Backend Engineer",
-  "projects": [{"name": "정산 시스템", "summary": "정합성/배치 설계", "period_months": 6}],
-  "awards": [{"title": "사내 해커톤 우수상", "year": 2025}],
+  "position": "Backend Engineer",
+  "projects": [{"name": "정산 시스템", "content": "정합성/배치 설계", "period_months": 6}],
+  "awards": [{"name": "사내 해커톤 우수상", "year": 2025}],
   "options": {"enable_llm": true, "output_language": "ko", "strict_json": true}
 }
 ```
@@ -61,7 +61,7 @@ POST /v1/job/analyze
 | --- | --- | --- | --- |
 | `company` | String | O | 회사명 |
 | `department` | String | O | 부서명 |
-| `role_title` | String | O | 직무 타이틀 |
+| `position` | String | O | 직무 타이틀 |
 | `projects` | Object[] | X | 프로젝트 목록 |
 | `awards` | Object[] | X | 수상 목록 |
 | `options.enable_llm` | Boolean | X | LLM 사용 여부 |
