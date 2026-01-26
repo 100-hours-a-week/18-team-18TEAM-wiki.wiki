@@ -2,7 +2,7 @@
 
 * **Base URL**: `/v1/hex`
 * **응답 포맷**: `application/json`
-* **인증 방식**: Bearer Token (JWT)
+* **인증 방식**:
 
 ### API 서비스 전체 구조(임시)
 ```mermaid
