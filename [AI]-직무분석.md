@@ -2,7 +2,7 @@
 
 * **Base URL**: `/v1/job`
 * **응답 포맷**: `application/json`
-* **인증 방식**: Bearer Token (JWT)
+* **인증 방식**: 
 
 ## API 서비스 전체 구조
 ```mermaid
@@ -45,6 +45,7 @@ POST /v1/job/analyze
 
 ```json
 {
+  "user_id": 123,
   "company": "코코아",
   "department": "비즈니스셋업스쿼드",
   "role_title": "Backend Engineer",
