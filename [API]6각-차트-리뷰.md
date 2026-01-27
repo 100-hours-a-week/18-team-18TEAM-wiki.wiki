@@ -1,6 +1,6 @@
 ## 6각차트 API 개요
 
-* **Base URL**: `/v1/hex`
+* **Base URL**: `/ai/hex`
 * **응답 포맷**: `application/json`
 * **인증 방식**:
 
@@ -14,7 +14,7 @@ sequenceDiagram
     participant DB as Analysis Job DB
 
     FE->>SB: 분석 요청
-    SB->>FA: POST /v1/hex/analyze
+    SB->>FA: POST /ai/hex/analyze
 
     FA->>DB: 분석 Job 생성 (PENDING)
     FA->>GIT: GitHub 데이터 수집
@@ -26,7 +26,7 @@ sequenceDiagram
     FA->>DB: 분석 결과 저장 (COMPLETED)
 
     FE->>SB: 결과 조회 요청
-    SB->>FA: GET /v1/hex/analyze/{job_id}
+    SB->>FA: GET /ai/hex/analyze/{job_id}
 
     FA->>DB: Job 결과 조회
     DB-->>FA: 6각차트 점수 + 해석
@@ -39,7 +39,7 @@ sequenceDiagram
 ##  분석 작업 생성 (비동기)
 
 ```
-POST /v1/hex/analyze
+POST /ai/hex/analyze
 ```
 
 ### Request Body
@@ -205,7 +205,7 @@ POST /v1/hex/analyze
 
 
 ```
-GET /v1/hex/analyze/{job_id}/status
+GET /ai/hex/analyze/{job_id}/status
 ```
 
 ### Response (200 OK)
@@ -244,7 +244,7 @@ GET /v1/hex/analyze/{job_id}/status
 ### 분석 완료 결과 조회
 
 ```
-GET /v1/hex/analyze/{job_id}
+GET /ai/hex/analyze/{job_id}
 ```
 
 ### Response (200 OK)
