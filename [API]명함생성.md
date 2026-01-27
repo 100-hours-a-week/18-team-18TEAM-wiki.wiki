@@ -1,6 +1,6 @@
 # 명함 생성 API 개요
 
-* **Base URL**: `/v1/card`
+* **Base URL**: `/ai/card`
 * **응답 포맷**: `application/json`
 * **인증 방식**: Bearer Token (JWT)
 
@@ -43,7 +43,7 @@ sequenceDiagram
 ##  명함 생성 작업 생성 (비동기)
 
 ```
-POST /v1/card/generate
+POST /ai/card/generate
 ```
 
 
@@ -125,7 +125,7 @@ POST /v1/card/generate
 ##  명함 생성 상태 조회
 
 ```
-GET /v1/card/generate/{job_id}/status
+GET /ai/card/generate/{job_id}/status
 ```
 
 ### Response (200 OK)
@@ -145,7 +145,7 @@ GET /v1/card/generate/{job_id}/status
 ##  명함 생성 결과 조회
 
 ```
-GET /v1/card/generate/{job_id}
+GET /ai/card/generate/{job_id}
 ```
 
 ### Response (200 OK)
