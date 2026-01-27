@@ -275,7 +275,7 @@ G --> H
 
 ## 💿 사용 데이터셋
 
-![KakaoTalk_Photo_2026-01-15-14-28-40 010](https://github.com/user-attachments/assets/ada919fe-c3fb-4a1c-97c8-3360c48e603d)
+![picture](https://github.com/user-attachments/assets/cbb06d35-123b-4ec2-9f2b-25b3c274ee7f)
 
 -> iPhone 17을 이용해서 촬영
 
@@ -329,7 +329,8 @@ G --> H
 
 ### 2️⃣ iPhone 17 (4284 × 5712) – 흔들린 이미지
 
-![shake](https://github.com/user-attachments/assets/b266b132-3d33-48e5-8d7a-e0d88a8ef811)
+![sshake](https://github.com/user-attachments/assets/63f3e4f8-b944-4fd6-834a-b7a98768e0ea)
+
 
 **Inference Time**
 
@@ -355,8 +356,7 @@ G --> H
 
 ### 3️⃣ iPhone 17 (1713 × 1285) – 해상도 낮은 이미지
 
-![degraded_scale_0 3](https://github.com/user-attachments/assets/749dbfa3-7988-42f1-b2bc-cdbbbf0db231)
-
+![001](https://github.com/user-attachments/assets/598b357c-ec00-404c-8580-7b3e010c64c1)
 
 **Inference Time**
 
@@ -380,7 +380,8 @@ G --> H
 
 ### 4️⃣ iPhone 17 (1142 × 856) – 해상도 낮은 이미지
 
-![degraded_scale_0 2](https://github.com/user-attachments/assets/c9b2005f-1640-48a8-933e-051bc236d69e)
+
+![002](https://github.com/user-attachments/assets/48dd1412-9bfe-4ba7-b9e6-0eeaa61c63bb)
 
 
 **Inference Time**
@@ -406,8 +407,7 @@ G --> H
 
 ### 5️⃣ iPhone 17 (571 × 428) – 해상도 낮은 이미지
 
-![degraded_scale_0 1](https://github.com/user-attachments/assets/45c93f89-ea31-4362-86e9-958c42474a59)
-
+![003](https://github.com/user-attachments/assets/20e191ae-8301-45b1-a865-c03f5df0bfb1)
 
 **Inference Time**
 
@@ -532,8 +532,7 @@ GPU 단위 과금 환경(RunPod)에서 동일한 GPU 사양으로 더 많은 요
 
 -> 이 프롬프트에도 문제 상황이 발생한다.
 
-
-![KakaoTalk_Photo_2026-01-15-14-28-40 004](https://github.com/user-attachments/assets/7d07803a-d76a-438f-8ced-0122b02d08d4)
+![004](https://github.com/user-attachments/assets/4bdf3ddd-fa98-4bb9-bb5b-d8635506aa3f)
 
 -> 이런 정상적인 이미지에 대해서도 classification:false를 반환한다.😱
 
@@ -569,7 +568,7 @@ qwen이 중국에서 만든 모델이라 프롬프트를 한국어로 주기 보
 
 입력 데이터
 
-![a4_fcard2](https://github.com/user-attachments/assets/bc5a7b03-4709-4d2c-ba49-9086c660263c)
+![picture](https://github.com/user-attachments/assets/f66c8220-9f25-46c5-bf5b-ccf8356974be)
 
 1. ocr 역할과 document analysist라는 두 가지 역할을 제시해 주었다. 
 
@@ -1048,7 +1047,8 @@ qwen은 이미지를 28x28로 나눠서 나온 픽셀수? 가 하나의 패치�
 
 입력 이미지
 
-![KakaoTalk_Photo_2026-01-15-14-28-40 010](https://github.com/user-attachments/assets/f5eb0dee-9b40-48e1-ba89-0f236c090577)
+![picture](https://github.com/user-attachments/assets/7aa466af-f56c-4294-a052-218a0f1b8156)
+
 
 해상도: 4284x5712
 
@@ -1170,7 +1170,7 @@ OCR Output:
 
 - qwen이 어느 정도 까지의 작은 글자를 인식할 수 있는지 실험해 보았다.
 
-<img width="5712" height="4284" alt="card_smallobj_0 25" src="https://github.com/user-attachments/assets/d78e371b-51be-4adf-ab5a-6898a56d80e7" />
+![ss](https://github.com/user-attachments/assets/2a8a9669-3654-4207-afa1-b129a9d3e877)
 
 ```json
 {
@@ -1182,7 +1182,8 @@ OCR Output:
 }
 ```
 
-<img width="5712" height="4284" alt="card_smallobj_0 20" src="https://github.com/user-attachments/assets/f5c95ed2-27e0-4e3d-8115-d624b8f864b7" />
+![sss](https://github.com/user-attachments/assets/ddcf4af0-0073-4991-94ef-4b15a45343aa)
+
 
 ```json
 {
@@ -1199,6 +1200,5 @@ OCR Output:
 이에 따라 안정적인 인식을 위해서는 해당 크기보다 더 큰 글자 크기가 확보되어야 함을 확인하였다.
 
 -----
-![KakaoTalk_Photo_2026-01-15-14-28-40 008](https://github.com/user-attachments/assets/ba82fca4-b3a1-4e6e-aa07-4f1a9e87e228)
 
 
