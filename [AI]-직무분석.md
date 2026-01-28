@@ -46,6 +46,7 @@ POST /v1/job/analyze
 ```json
 {
   "user_id": 123,
+  "name" : "홍길동",
   "company": "코코아",
   "department": "비즈니스셋업스쿼드",
   "position": "Backend Engineer",
@@ -114,19 +115,12 @@ GET /v1/job/analyze/{job_id}
 
 ```json
 {
-  "message": "ok",
-  "data": {
-    "job_summary": {
-      "lines": [
-        "신규 사업 도메인의 백엔드 설계·운영 안정화를 맡는 역할",
-        "정합성/배치 설계와 장애 대응 역량이 핵심입니다."
-      ],
-      "confidence": 0.72
-    },
-    "model_meta": {"llm_used": true, "prompt_version": "job_v1"}
-  }
-}
-```
+    "message": "ok",
+    "data": {
+        "introduction": "안녕하세요, 저는 카카오 AI워크플로우에서 backend Engineer로 근무하고 있는 [이름]입니다. AI 기반 워크플로우 솔루션을 통해 고객의 비즈니스 성장을 지원하는 팀입니다. 현재는 대규모 추천 시스템의 API 개선을 중심으로 업무를 진행하고 있으며, 특히 12개월간의 프로젝트 경험을 바탕으로 시스템의 성능과 안정성을 극대화하는 데 기여하고 있습니다. 또한, 사내 해커톤 대상이라는 성과를 통해 혁신적인 아이디어와 기술을 실현하는 데 대한 열정을 보여드릴 수 있습니다.",
+        "search_confidence": 0.78
+    }
+}```
 
 ---
 
