@@ -1270,8 +1270,9 @@ nx28x28에서 n이 토큰의 개수이다. 먼저, 1428x1428을 28x28로 나눴�
 
 그 결과 
 ['{\n  "is_business_card": true,\n  "name": "박정현",\n  "email": "[park.jeonghyun@snu.ac.kr](mailto:park.jeonghyun@snu.ac.kr)",\n  "company_phone": "02-880-1715",\n  "mobile_phone": "010-5613-5620"\n}<|im_end|>'] 
-이렇게 출력되었다. max_pixel이 1320이어도 '.'의 디테일한 부분까지 출력된다는 것을 확인하였습니다.
+
+-> 이렇게 출력되었다. max_pixel이 1320이어도 '.'의 디테일한 부분까지 출력된다는 것을 확인하였습니다.
 
 따라서 max_pixel을 1320으로 설정했다.
 
-### ocr 정확도 문제 발생
+또한 vlm이 처리하는 토큰 개수는 2038이고 그 중에 출력 토큰의 수는 76토큰만 존재한다.따라서 약간의 여유를 두어 2048을 max_token_len으로 설정했다.
