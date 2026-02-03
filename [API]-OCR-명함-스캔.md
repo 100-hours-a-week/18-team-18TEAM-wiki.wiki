@@ -1231,7 +1231,7 @@ vllm이 임의로 128,000개의 토큰을 요청 하나가 처리해야 하는 �
 
 이에 대한 질문은 토큰 수를 직접 출력하고 한 이미지의 픽셀 범위를 설정하여 토큰 수를 조절했다.
 
-### 이미지 토큰 수 조절
+### MAX_MODEL_LEN 조절 (토큰 수 조절)
 
 카메라로 찍은 이미지의 해상도가 너무 높으면 qwen모델에서 처리해야 할 토큰의 수가 늘어난다.
 
@@ -1257,22 +1257,54 @@ scale = 0.25일 때 까지 결과값이
 이렇게 정답과 동일하게 출력이 된다.
 
 하지만 scale=0.2 일 때 부터
+
 ['{\n  "is_business_card": true,\n  "name": "박정현",\n  "email": "[parkjeonghyun@snu.ac.kr](mailto:parkjeonghyun@snu.ac.kr)",\n  "company_phone": "02 880 1715",\n  "mobile_phone": "010 5613 5620"\n}<|im_end|>']
+
 출력이 이렇게 되는데 email에 park.jeonghyun하고 '.'이 찍히지 않는 디테일이 떨어진다.
 
 ocr은 정확도가 높고 섬세한 디테일에 대한 실수가 없어야 서비스 사용자 입장에서 만족할 것 같아 해상도 (1428x1017)을 마지노선으로 지정했다.
 
 다음 토큰 수를 지정했다.
 nx28x28에서 n이 토큰의 개수이다. 먼저, 1428x1428을 28x28로 나눴을 때 n=2601이었고
-1017x1017에서 n=1329.2461xxxxx가 출력 되어 n=1320으로 후보를 두었다.
+1017x1017에서 n=1329.2461xxxxx가 출력 되어 n=1320이어서 2601과 1320을 후보를 두었다.
 
 토큰 수는 적을수록 모델 입장에서 처리해야 할 토큰이 적어지져 inference time을 줄일 수도 있고 연산에 이용되는 gpu vram도 절약되며 kv cache에 저장해야 하는 토큰 수가 줄어 kv cache 용량을 효율적으로 사용할 수 있다고 생각해 **max_pixel을 1320으로 설정했을 때 ocr 결과를 출력해 보았다.**
 
 그 결과 
+
 ['{\n  "is_business_card": true,\n  "name": "박정현",\n  "email": "[park.jeonghyun@snu.ac.kr](mailto:park.jeonghyun@snu.ac.kr)",\n  "company_phone": "02-880-1715",\n  "mobile_phone": "010-5613-5620"\n}<|im_end|>'] 
 
--> 이렇게 출력되었다. max_pixel이 1320이어도 '.'의 디테일한 부분까지 출력된다는 것을 확인하였습니다.
+-> 이렇게 출력되었다. max_pixel이 1320이어도 '.'의 디테일한 부분까지 출력된다는 것을 확인되었다.
 
 따라서 max_pixel을 1320으로 설정했다.
 
-또한 vlm이 처리하는 토큰 개수는 2038이고 그 중에 출력 토큰의 수는 76토큰만 존재한다.따라서 약간의 여유를 두어 2048을 max_token_len으로 설정했다.
+또한 vlm이 처리하는 토큰 개수는 2038이고 그 중에 출력 토큰의 수는 76토큰만 존재한다. 따라서 약간의 여유를 두어 2048을 max_model_len으로 설정했다.
+
+그 결과 kv cahce는 80GB VRAM에서 56.13GB를 확보할 수 있었다.
+
+<img width="859" height="103" alt="스크린샷 2026-02-04 오전 2 29 04" src="https://github.com/user-attachments/assets/a061649c-9840-4026-a705-bbdc1a0b0e9b" />
+
+토큰 수를 줄어 kv cache의 용량의 변화가 생겼다. 그렇다면 더 적은 토큰을 처리하니 더 적은 vram을 사용하는 GPU를 사용해도 될 것 같다는 생각이 들어 48GP VRAM을 사용하는 GPU를 사용하도록 했다.
+
+그 결과 48GB and 23.21GB를 차지하면서 48GB의 VRAM을 사용하는 GPU를 사용할 수 있었다.
+
+=> $2.69/hr 에서 $0.86/hr로 비용을 줄일 수 있었다.
+
+
+하지만 여기서 다른 문제가 발생한다.
+
+['{\n  "is_business_card": true,\n  "name": "박정현",\n  "email": "[parkjeonghyun@snu.ac.kr](mailto:parkjeonghyun@snu.ac.kr)",\n  "company_phone": "02 880 1715",\n  "mobile_phone": "010 5613 5620"\n}<|im_end|>']
+
+-> 정확도가 떨어지는 문제가 발생한다.
+
+이는 max_pixel이 작아서 발생하는 문제로 판단하여 1320 에서 1820으로 1차적으로 max_pixel값을 높였다. 또한 max_model_len을 3048로 늘렸다.
+그 결과 
+
+['{\n  "is_business_card": true,\n  "name": "박정현",\n  "email": "[park.jeonghyun@snu.ac.kr](mailto:parkjeonghyun@snu.ac.kr)",\n  "company_phone": "02 880 1715",\n  "mobile_phone": "010 5613 5620"\n}<|im_end|>']
+
+=> 이렇게 디테일적인 부분까지 반영될 수 있었다.
+
+kv dtype을 bf16에서 fp8로 다시 설정했다.
+그 결과 kv cache에서 k,v값을 저장할 수 있는 요청의 수가 증가했다.
+
+기존에는 142.20x 에서 284.41x 로 증가했다.
