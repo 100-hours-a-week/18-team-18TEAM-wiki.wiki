@@ -1314,7 +1314,7 @@ kv dtype을 bf16에서 fp8로 다시 설정했다.
 
 ## 💵 배포 방식
 
-1. 런팟 serverless vllm이용해서 배포
+1. 런팟 serverless vllm이용해서 배포안한다.
 
 
 serverless를 이용했을 때의 문제점
