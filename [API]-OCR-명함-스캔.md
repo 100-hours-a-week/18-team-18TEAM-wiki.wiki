@@ -1237,6 +1237,7 @@ vllm이 임의로 128,000개의 토큰을 요청 하나가 처리해야 하는 �
 
 이는 한 이미지에 대해서 28x28을 하나의 토큰으로 받아들어 추론을 진행하기 때문에 이미지 해상도가 높아지면 토큰의 수도 많아진다. 이 현상을 방지하지 위해서 min_pixel과 max_pixel의 범위를 지정한다. 이미지 해상도를 스케일 별로 떨어뜨려 측정해 봤을 때
 
+
 <head></head>
 Scale | Resolution | Inference Time (s) | Peak VRAM (MB) | OCR 품질
 -- | -- | -- | -- | --
@@ -1307,4 +1308,49 @@ nx28x28에서 n이 토큰의 개수이다. 먼저, 1428x1428을 28x28로 나눴�
 kv dtype을 bf16에서 fp8로 다시 설정했다.
 그 결과 kv cache에서 k,v값을 저장할 수 있는 요청의 수가 증가했다.
 
-기존에는 142.20x 에서 284.41x 로 증가했다.
+기존에는 142.20x 에서 284.41x 로 증가했다. 굿~~~~
+
+-------------------
+
+## 💵 배포 방식
+
+1. 런팟 serverless vllm이용해서 배포
+
+
+serverless를 이용했을 때의 문제점
+
+Found conflicts between 'rope_type=default' (modern field) and 'type=mrope'(legacy field)
+-> 이런 에러남 
+
+**RoPE 설정 충돌 문제**
+
+신형 rope => rope_type=default
+
+구형 rope => type=mrope
+
+=> RoPE 설정이 legacy 방식과 modern 방식이 동시에 지정되어 발생한 문제
+
+정황상 패턴
+
+1. huggingface의 모델 config에는
+
+- rope_scaling: { type: mrope, ... } (legacy) => 이 부분만 존재
+
+그렇다면 vLLM(또는 그가 사용하는 transformers config 로딩 과정)에서
+rope_type이 명시돼 있지 않으면 rope_type="default"를 내부적으로 자동 세팅할 수 있다
+
+=> rope_type이 명시적으로 설정되어있지 않으면 rope_type="default"가 되도록 한다.
+
+```json
+
+if not hasattr(config, "rope_type"):
+    config.rope_type = "default"
+
+```
+
+- rope_scaling.type = "mrope"
+- rope_type = "default"
+
+=> 하지만 이 전까지의 serverless vllm은 괜찮았음. 갑자기 vllm내부에서 저런 일이 발생하는 거는 serverless 의 환경에서 vllm관련 플랫폼이 관리되는데 이 serverless의 vllm이 최신 로직으로 업데이트 된 것 같다. serverless 환경 자체에서 vllm을 업데이트 된 거니 내부적으로 vllm버전을 다운 시킬 수는 없다. 
+
+=> 이러한 자잘한 에러는 서비스에 치명적이라고 생각한다. 사용자 입장에서 되던게 갑자기 안 되면 이 서비스에 대한 만족도가 낮아질 것이다. 서비스 안정성 차원에서 serverless를 사용하기 보다는 일반 runpod의 gpu 서버에 배포하도록 결정!
