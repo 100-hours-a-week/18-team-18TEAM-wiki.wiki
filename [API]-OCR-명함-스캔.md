@@ -1314,7 +1314,7 @@ kv dtype을 bf16에서 fp8로 다시 설정했다.
 
 ## 💵 배포 방식
 
-1. 런팟 serverless vllm이용해서 배포안한다.
+1. 런팟 serverless vllm이용해서 배포한다.(serverless 문제를 해결했고 비용적인 측면에서 그냥 pod에서 배포하는 것 보다 serverless가 더 효율적이다.)
 
 
 serverless를 이용했을 때의 문제점
@@ -1353,4 +1353,61 @@ if not hasattr(config, "rope_type"):
 
 => 하지만 이 전까지의 serverless vllm은 괜찮았음. 갑자기 vllm내부에서 저런 일이 발생하는 거는 serverless 의 환경에서 vllm관련 플랫폼이 관리되는데 이 serverless의 vllm이 최신 로직으로 업데이트 된 것 같다. serverless 환경 자체에서 vllm을 업데이트 된 거니 내부적으로 vllm버전을 다운 시킬 수는 없다. 
 
-=> 이러한 자잘한 에러는 서비스에 치명적이라고 생각한다. 사용자 입장에서 되던게 갑자기 안 되면 이 서비스에 대한 만족도가 낮아질 것이다. 서비스 안정성 차원에서 serverless를 사용하기 보다는 일반 runpod의 gpu 서버에 배포하도록 결정!
+음 이게 vllm만의 문제는 아니라고 했다.
+
+```json
+
+engine = llm.llm_engine
+model_config = engine.model_config
+hf_cfg = model_config.hf_config
+
+print("hf rope_scaling:", getattr(hf_cfg, "rope_scaling", None))
+print("hf rope_type:", getattr(hf_cfg, "rope_type", None))
+print("hf config class:", type(hf_cfg))
+
+```
+
+이 코드를 실행시켜 어느 부분에서 문제가 생겼는지 파악했다.
+
+결과 코드
+
+```json
+
+hf rope_scaling: {'type': 'default', 'mrope_section': [16, 24, 24], 'rope_type': 'default', 'rope_theta': 1000000.0} hf rope_type: None hf config class: <class 'transformers.models.qwen2_5_vl.configuration_qwen2_5_vl.Qwen2_5_VLConfig'>
+
+```
+
+이 결과를 해석하자면
+
+허깅페이스의 rope_type이 default가 되어 있다.
+하지만 model.config 파일을 확인했을 때는 "rope_scaling": "type": "mrope" 이렇게 명시되어 있다.
+
+이것을 통해 알 수 있는 사실은 hugging face의 config파일에 있는 rope_scailing의 원래의 형태가 아닌 것이다.
+그렇다면 vllm이 rope관련 필드를 중복하거나 혼합한 형태로 다시 작성했을 것이다.
+hf_cfg = model_config.hf_config 이 코드를 통해서 vllm이 내부적으로 들고 있는 hugging face config를 확인할 수 있다.
+그래서 vllm이 rope관련 필드를 중복하거나 혼합한 형태로 다시 작성했을 것이라고 이해가 가능함.
+
+=> 이 현상에 대한 해결 방식으로 runpod worker image버전을 낮은 버전을 이용하기로 함.
+
+=> 이 버전에는 낮은 vllm, transformer버전이 존재하고 torch와 cuda 조합이 안정적이다.
+
+공식 repo 기준으로 보면:
+
+v2.9.x 계열:
+
+vLLM 0.13 ~ 0.14 대
+
+transformers 4.44 ~ 4.45
+
+torch / CUDA 조합 안정
+
+<img width="1506" height="42" alt="스크린샷 2026-02-08 오후 11 09 46" src="https://github.com/user-attachments/assets/8b1f3dfe-1119-4809-95a4-4dc5803f24d3" />
+
+이 부분이 핵심 에러 로그이다.
+
+=> 이러한 자잘한 에러는 서비스에 치명적이라고 생각한다. 사용자 입장에서 되던게 갑자기 안 되면 이 서비스에 대한 만족도가 낮아질 것이다. 서비스 안정성 차원에서 serverless를 사용하기 보다는 일반 runpod의 gpu 서버에 배포하도록 결정!했다가 비용때문에 serveless로 하도록 했다. 
+
+계산을 해보자. RTX600Ada를 사용했을 때 0.77/hr인데 0.77x24x7=129.36 달러이다. 189357.17원이다. 어라..? 
+
+serverless는 stroage 비용이 0.093달러는 하루에 기본적으로 나간다.하지만 요청이 들어왔을 때 cold start 비용만 줄일 수 있다면 비용은 확 줄 것 같은데.. 왜냐면 inference time이 최대 10초다. 
+
