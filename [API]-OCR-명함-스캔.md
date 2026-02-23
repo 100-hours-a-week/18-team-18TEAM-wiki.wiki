@@ -1,38 +1,91 @@
-<head></head><h1 data-start="95" data-end="135" style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">📘 OCR Business Card API Specification</h1><h2 data-start="137" data-end="151" style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">1. Overview</h2><p data-start="153" data-end="211" style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">사용자가 촬영한 명함 이미지를 업로드하면,<br data-start="176" data-end="179">서버 내부 OCR 파이프라인을 통해 다음 단계를 수행한다:</p><pre class="overflow-visible! px-0!" data-start="213" data-end="400" style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(var(--sticky-padding-top)+9*var(--spacing))]"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre!"><span><span><span class="hljs-selector-tag">Image</span></span><span> Upload
-   ↓
-In-Memory </span><span><span class="hljs-attribute">Resize</span></span><span> (Token Control)
-   ↓
-Business Card Classification (LLM 내부)
-   ↓
-OCR Extraction
-   ↓
-Phone Number Normalization
-   ↓
-Result Storage (Task System)
-</span></span></code></div></div></pre><ul data-start="402" data-end="528" style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;"><li data-start="402" data-end="440"><p data-start="404" data-end="440">Classification은 별도 API가 아닌 OCR 내부 단계</p></li><li data-start="441" data-end="483"><p data-start="443" data-end="483">Vision-Language Model (Qwen2.5-VL) 기반 처리</p></li><li data-start="484" data-end="504"><p data-start="486" data-end="504">Async / Sync 모두 지원</p></li><li data-start="505" data-end="528"><p data-start="507" data-end="528">vLLM Serverless 추론 기반</p></li></ul><hr data-start="530" data-end="533" style="font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;"><h1 data-start="535" data-end="549" style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">2. Async OCR</h1><h2 data-start="551" data-end="567" style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">2.1 OCR 작업 생성</h2><h3 data-start="569" data-end="581" style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">Endpoint</h3><pre class="overflow-visible! px-0!" data-start="583" data-end="611" style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(var(--sticky-padding-top)+9*var(--spacing))]"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre!"><span><span>POST /ai/ocr/analyze
-</span></span></code></div></div></pre><h3 data-start="613" data-end="629" style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">Content-Type</h3><pre class="overflow-visible! px-0!" data-start="631" data-end="658" style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(var(--sticky-padding-top)+9*var(--spacing))]"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre!"><span><span>multipart/form-data
-</span></span></code></div></div></pre><hr data-start="660" data-end="663" style="font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;"><h3 data-start="665" data-end="683" style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">Request Fields</h3><div class="TyagGW_tableContainer" style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;"><div tabindex="-1" class="group TyagGW_tableWrapper flex flex-col-reverse w-fit">
+# 🖥️ OCR API
+
+## overview
+
+**Business Card OCR API**
+
+* Qwen2.5-VL-3B-Instruct 기반 Vision-Language OCR
+
+* Business Card 여부 판단 + 정보 추출
+
+* Sync / Async 지원
+
+* vLLM Serverless 기반 추론
+
+* JSON Strict Output
+
+## Architecture Overview
+
+```json
+
+Client (FE / Postman)
+        │
+        ▼
+FastAPI (AI Orchestrator)
+        │
+        ├── Sync → Direct vLLM call
+        └── Async → Producer → OCR Worker → vLLM
+
+```
+
+## Endpoint Summary
+
+Method | Endpoint | Type | Description
+-- | -- | -- | --
+POST | /ai/ocr/analyze | Async | OCR 작업 제출
+POST | /ai/ocr/analyze/sync | Sync | 즉시 OCR 결과 반환
+
+
+## Async OCR
+
+**Request (multipart/form-data)**
+
 Field | Type | Required | Description
 -- | -- | -- | --
-file | File | O | 촬영한 명함 이미지
-model | String | X | 기본값: Qwen/Qwen2.5-VL-3B-Instruct
-temperature | Float | X | 기본값: 0.0
-wait_for_ready | Boolean | X | 기본값: true
-return_raw | Boolean | X | 기본값: false
+file | UploadFile | ✅ | 이미지 파일
+model | string | ❌ | default: Qwen/Qwen2.5-VL-3B-Instruct
+temperature | float | ❌ | default: 0.0
+wait_for_ready | bool | ❌ | default: true
+return_raw | bool | ❌ | default: false
 
-</div></div><hr data-start="3009" data-end="3012" style="font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;"><h1 data-start="3014" data-end="3052" style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">5. Business Card Classification Rule</h1><p data-start="3054" data-end="3067" style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">LLM 내부 판단 기준:</p><h3 data-start="3069" data-end="3078" style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">필수 조건</h3><ul data-start="3079" data-end="3127" style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;"><li data-start="3079" data-end="3089"><p data-start="3081" data-end="3089">개인 이름 존재</p></li><li data-start="3090" data-end="3104"><p data-start="3092" data-end="3104">연락처 정보 2개 이상</p></li><li data-start="3105" data-end="3114"><p data-start="3107" data-end="3114">인쇄된 텍스트</p></li><li data-start="3115" data-end="3127"><p data-start="3117" data-end="3127">카드 형태 레이아웃</p></li></ul><h3 data-start="3129" data-end="3138" style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">제외 조건</h3><ul data-start="3139" data-end="3186" style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;"><li data-start="3139" data-end="3144"><p data-start="3141" data-end="3144">손글씨</p></li><li data-start="3145" data-end="3156"><p data-start="3147" data-end="3156">전단지 / 광고물</p></li><li data-start="3157" data-end="3168"><p data-start="3159" data-end="3168">영수증 / 계약서</p></li><li data-start="3169" data-end="3175"><p data-start="3171" data-end="3175">스크린샷</p></li><li data-start="3176" data-end="3186"><p data-start="3178" data-end="3186">메모 형식 문서</p></li></ul><hr data-start="3188" data-end="3191" style="font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;"><h1 data-start="3193" data-end="3224" style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">6. Phone Number Normalization</h1><p data-start="3226" data-end="3236" style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">자동 정규화 처리:</p><ul data-start="3238" data-end="3314" style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;"><li data-start="3238" data-end="3250"><p data-start="3240" data-end="3250">+82 → 0 변환</p></li><li data-start="3251" data-end="3272"><p data-start="3253" data-end="3272">010-XXXX-XXXX 형식 통일</p></li><li data-start="3273" data-end="3288"><p data-start="3275" data-end="3288">02 서울 지역번호 처리</p></li><li data-start="3289" data-end="3303"><p data-start="3291" data-end="3303">1588 대표번호 처리</p></li><li data-start="3304" data-end="3314"><p data-start="3306" data-end="3314">중복 번호 제거</p></li></ul><hr data-start="3316" data-end="3319" style="font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;"><h1 data-start="3321" data-end="3347" style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">7. Environment Variables</h1><pre class="overflow-visible! px-0!" data-start="3349" data-end="3455" style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(var(--sticky-padding-top)+9*var(--spacing))]"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-env"><span>VLLM_MODEL=Qwen/Qwen2.5-VL-3B-Instruct
-VLLM_BASE_URL=https://api.runpod.ai/...
-VLLM_API_KEY=...
-</span></code></div></div></pre><hr data-start="3457" data-end="3460" style="font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;"><h1 data-start="3462" data-end="3487" style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">8. Architecture Summary</h1><pre class="overflow-visible! px-0!" data-start="3489" data-end="3610" style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(var(--sticky-padding-top)+9*var(--spacing))]"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre!"><span><span><span class="hljs-built_in">Client</span></span><span>
-   ↓
-FastAPI AI Orchestrator
-   ↓
-</span><span><span class="hljs-built_in">Producer</span></span><span> (</span><span><span class="hljs-built_in">Task</span></span><span> Submit)
-   ↓
-OCR Worker
-   ↓
-</span><span><span class="hljs-function">vLLM <span class="hljs-title">Serverless</span></span></span><span> </span><span><span class="hljs-params">(Qwen<span class="hljs-number">2.5</span></span></span><span>-VL)
-</span></span></code></div></div></pre>
+**Response**
+
+```json
+
+{
+  "task_id": "uuid",
+  "status": "pending",
+  "created_at": "2026-02-23T01:23:45Z",
+  "poll_url": "/ai/tasks/{task_id}"
+}
+
+```
+
+## Sync OCR
+
+### Post /ai/ocr/analyze/sync
+
+**Response Example**
+
+```json
+
+{
+  "message": "ok",
+  "data": {
+    "result": {
+      "is_business_card": true,
+      "confidence": 1,
+      "name": "Park Jeonghyun",
+      "email": "parkjeonghyun@snu.ac.kr",
+      "company_phone": "02-880-1715",
+      "mobile_phone": "010-5613-5620"
+    }
+  }
+}
+
+```
+
+
 
 ---------------------------------
 
