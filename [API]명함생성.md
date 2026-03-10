@@ -1,52 +1,72 @@
-# 명함 생성 API 개요
+# 명함 생성 API 명세
 
-* **Base URL**: `/ai/card`
-* **응답 포맷**: `application/json`
-* **인증 방식**: Bearer Token (JWT)
+- **Base URL**: `/ai`
+- **응답 포맷**: `application/json`
+- **인증 방식**: `Authorization` 헤더 (Bearer Token, optional)
 
 ## API 서비스 전체 구조
+
 ```mermaid
 sequenceDiagram
     participant FE as Frontend
     participant SB as Spring Backend
     participant FA as FastAPI
-    participant DB as Card Generation Job DB
-    participant S3 as AWS S3
-    participant Model as AI Model
+    participant Redis as Redis (Task Store)
+    participant Worker as Card Worker
+    participant VLLM as VLLMClient
+    participant ComfyUI as ComfyUIClient (RunPod SDXL)
 
-    %% 명함 생성 요청
     FE ->> SB: 명함 생성 요청
-    SB ->> FA: POST /v1/card/generate
+    SB ->> FA: POST /ai/card/generate
+    FA ->> Redis: Task 생성 (status=pending)
+    FA -->> SB: task_id + poll_url 반환 (202)
 
-    %% Job 생성
-    FA ->> DB: Job 생성 (status=PROCESSING)
+    Worker ->> Redis: status=running, progress=planning_layout
+    Worker ->> VLLM: style.text → SDXL 프롬프트 + layout_hint
+    VLLM -->> Worker: sdxl_prompt, layout_hint
+    Worker ->> ComfyUI: SDXL 배경 이미지 생성
+    ComfyUI -->> Worker: background image (base64)
+    Worker ->> VLLM: 배경 이미지 분석 → CardLayoutPlan
+    Worker ->> Worker: 텍스트 오버레이 렌더링 (PIL/numpy)
+    Worker ->> Redis: status=running, progress=rendering_text
+    Worker ->> Worker: 로컬 저장 → /ai/cards/{task_id}.png
+    Worker ->> Redis: status=completed, result 저장
 
-    %% AI 처리
-    FA ->> Model: AI 레이아웃 해석 및 이미지 생성
-    Model -->> FA: 생성된 명함 이미지
+    SB ->> FA: GET /ai/tasks/{task_id}
+    FA ->> Redis: 상태 조회
+    FA -->> SB: TaskStatusResponse
 
-    %% S3 업로드 및 결과 저장
-    FA ->> S3: 이미지 업로드
-    S3 -->> FA: image_url
-    FA ->> DB: image_url 저장 및 status=COMPLETED
-
-    %% 결과 조회
-    FE ->> SB: 결과 조회 요청 (job_id)
-    SB ->> FA: GET /v1/card/generate/{job_id}
-    FA ->> DB: Job 결과 조회
-    DB -->> FA: image_url
-    FA -->> SB: image_url 반환
-    SB -->> FE: 응답
+    SB ->> FA: GET /ai/tasks/{task_id}/result
+    FA ->> Redis: 결과 조회
+    FA -->> SB: image_data_url + image_url
 ```
+
 ---
 
-##  명함 생성 작업 생성 (비동기)
+## 엔드포인트 목록
+
+| Method | Path | 설명 |
+|--------|------|------|
+| `POST` | `/ai/card/generate` | 비동기 명함 생성 작업 제출 |
+| `POST` | `/ai/card/generate/sync` | 동기 명함 생성 (즉시 결과 반환) |
+| `GET` | `/ai/tasks/{task_id}` | 작업 상태 조회 (폴링용) |
+| `GET` | `/ai/tasks/{task_id}/result` | 작업 결과 조회 |
+| `GET` | `/ai/cards/{filename}` | 생성된 명함 이미지 서빙 (개발용) |
+
+---
+
+## 1. 비동기 명함 생성 작업 제출
 
 ```
 POST /ai/card/generate
 ```
 
+### Request Headers
 
+| Header | Required | Description |
+|--------|----------|-------------|
+| `Authorization` | X | Bearer Token |
+| `X-Request-Id` | X | 요청 추적 ID |
 
 ### Request Body
 
@@ -64,122 +84,235 @@ POST /ai/card/generate
   },
   "style": {
     "tag": "Classic",
-    "text": "클래식한 느낌에 왼쪽상단에 큰원이 있고 오른쪽 아래에 정보"
-  },
+    "text": "클래식한 느낌에 왼쪽 상단에 큰 원이 있고 오른쪽 아래에 정보 배치"
+  }
 }
 ```
 
-### Request Field
+### Request Fields
 
-| Field       | Type   | Required | Description |
-| ----------- | ------ | -------- | ----------- |
-| `user_id`   | Long   | O        | 내부 사용자 ID   |
-| `card_info` | Object | O        | 명함 기본 정보    |
-| `style`     | Object | X        | 명함 디자인 스타일  |
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `user_id` | Integer | **O** | 내부 사용자 ID |
+| `card_info` | Object | **O** | 명함 기본 정보 |
+| `style` | Object | X | 명함 디자인 스타일 (기본값 적용) |
 
+#### `card_info`
 
-<details>
-<summary><strong style="font-size: 1.3em;">Request Body 상세 (하위 필드 전체)</strong></summary>
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `name` | String | **O** | 이름 |
+| `company` | String | **O** | 회사명 |
+| `department` | String | X | 부서 |
+| `position` | String | X | 직책 |
+| `phone` | String | X | 전화번호 |
+| `email` | String | X | 이메일 |
+| `address` | String | X | 주소 |
 
-### `card_info`
+#### `style`
 
-| Field        | Type   | Required | Description |
-| ------------ | ------ | -------- | ----------- |
-| `name`       | String | O        | 이름          |
-| `company`    | String | O        | 회사명         |
-| `department` | String | X        | 부서          |
-| `position`   | String | X        | 직책          |
-| `phone`      | String | X        | 전화번호        |
-| `email`      | String | X        | 이메일         |
-| `address`    | String | X        | 주소          |
+| Field | Type | Required | Default | Description |
+|-------|------|----------|---------|-------------|
+| `tag` | Enum | X | `Classic` | 스타일 태그 |
+| `text` | String | X | `null` | 자연어 스타일 설명 |
 
-### `style`
+#### `style.tag` 가능한 값
 
-| Field  | Type   | Required | Description                         |
-| ------ | ------ | -------- | ----------------------------------- |
-| `tag`  | String | X        | 스타일 태그 (Classic, Modern, Minimal 등) |
-| `text` | String | X        | 자연어 스타일 설명                          |
-
-> 예시:
-> *“클래식한 느낌에 왼쪽 상단에 큰 원이 있고 오른쪽 아래에 정보 배치”*
----
-</details>
-
-
-
+| 값 | 설명 |
+|----|------|
+| `Classic` | 클래식 |
+| `Geometric` | 기하학적 |
+| `Vintage` | 빈티지 |
+| `Vivid` | 선명한 |
+| `Luxurious` | 고급스러운 |
+| `Textured` | 텍스처 |
 
 ### Response (202 Accepted)
 
 ```json
 {
-  "message": "card_generation_job_created",
+  "task_id": "a1b2c3d4-e5f6-...",
+  "status": "pending",
+  "created_at": "2026-03-10T12:00:00.000Z",
+  "poll_url": "/ai/tasks/a1b2c3d4-e5f6-..."
+}
+```
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `task_id` | String | 작업 ID (UUID) |
+| `status` | Enum | 초기 상태 (`pending`) |
+| `created_at` | DateTime | 작업 생성 시각 (ISO 8601) |
+| `poll_url` | String | 상태 폴링 URL |
+
+---
+
+## 2. 동기 명함 생성
+
+```
+POST /ai/card/generate/sync
+```
+
+Request Body 및 Headers는 비동기 방식과 동일.
+
+### Response (200 OK)
+
+```json
+{
+  "message": "ok",
   "data": {
-    "job_id": "card_job_abc123",
-    "status": "PENDING"
+    "image_data_url": "data:image/png;base64,iVBORw0...",
+    "image_url": "/ai/cards/a1b2c3d4-e5f6-....png",
+    "width": 1104,
+    "height": 624,
+    "style_tag": "Classic"
   }
 }
 ```
 
+| Field | Type | Description |
+|-------|------|-------------|
+| `image_data_url` | String | Base64 Data URL (`data:image/png;base64,...`) |
+| `image_url` | String | 서버 이미지 경로 (`/ai/cards/{uuid}.png`) |
+| `width` | Integer | 이미지 너비 (px), 항상 `1104` |
+| `height` | Integer | 이미지 높이 (px), 항상 `624` |
+| `style_tag` | String | 적용된 스타일 태그 |
 
+### Error Responses
 
-##  명함 생성 상태 조회
+| 상태 코드 | 설명 |
+|-----------|------|
+| 500 | 카드 생성 실패 |
+| 504 | ComfyUI/RunPod 타임아웃 |
+
+---
+
+## 3. 작업 상태 조회 (폴링)
 
 ```
-GET /ai/card/generate/{job_id}/status
+GET /ai/tasks/{task_id}
 ```
 
 ### Response (200 OK)
 
 ```json
 {
-  "message": "card_generation_status",
-  "data": {
-    "job_id": "card_job_abc123",
-    "status": "PROCESSING"
-  }
+  "task_id": "a1b2c3d4-e5f6-...",
+  "task_type": "card",
+  "status": "running",
+  "progress": "planning_layout",
+  "created_at": "2026-03-10T12:00:00.000Z",
+  "started_at": "2026-03-10T12:00:01.000Z",
+  "completed_at": null,
+  "error": null
 }
 ```
 
+| Field | Type | Description |
+|-------|------|-------------|
+| `task_id` | String | 작업 ID |
+| `task_type` | String | `"card"` |
+| `status` | Enum | 작업 상태 |
+| `progress` | String\|null | 진행 단계 (`planning_layout` → `rendering_text`) |
+| `created_at` | DateTime | 생성 시각 |
+| `started_at` | DateTime\|null | 시작 시각 |
+| `completed_at` | DateTime\|null | 완료 시각 |
+| `error` | String\|null | 실패 시 오류 메시지 |
 
+### Error Responses
 
-##  명함 생성 결과 조회
+| 상태 코드 | 설명 |
+|-----------|------|
+| 404 | Task 미존재 |
+
+---
+
+## 4. 작업 결과 조회
 
 ```
-GET /ai/card/generate/{job_id}
+GET /ai/tasks/{task_id}/result
 ```
 
-### Response (200 OK)
+### Response (200 OK) — 완료 시
 
 ```json
 {
-  "message": "card_generation_completed",
+  "message": "ok",
   "data": {
-    "card_id": 456,
-    "image_url": "https://cdn.example.com/cards/456.png",
+    "image_data_url": "data:image/png;base64,iVBORw0...",
+    "image_url": "/ai/cards/a1b2c3d4-e5f6-....png",
+    "width": 1104,
+    "height": 624,
+    "style_tag": "Classic"
   }
 }
 ```
 
+### 미완료 시 (202)
+
+작업이 아직 진행 중이면 202를 반환합니다. 재폴링이 필요합니다.
+
+**pending 상태:**
+```json
+{ "message": "Task pending", "status": "pending" }
+```
+
+**running 상태:**
+```json
+{ "message": "Task running", "status": "running", "progress": "rendering_text" }
+```
+
+### Error Responses
+
+| 상태 코드 | 설명 |
+|-----------|------|
+| 202 | 아직 pending 또는 running (재폴링 필요) |
+| 404 | Task 미존재 |
+| 500 | 작업 실패 (`error` 필드에 메시지 포함) |
+
 ---
 
-## Error Responses (공통)
+## 5. 명함 이미지 서빙 (개발/테스트용)
 
-| 상태 코드 | 설명       |
-| ----: | -------- |
-|   400 | 잘못된 요청   |
-|   401 | 인증 실패    |
-|   404 | Job 미존재  |
-|   500 | 서버 내부 오류 |
+```
+GET /ai/cards/{filename}
+```
+
+생성된 PNG 파일을 직접 서빙합니다.
+프로덕션에서는 Spring 서버가 이미지를 S3에 업로드하여 사용합니다.
+
+| 상태 코드 | 설명 |
+|-----------|------|
+| 200 | `image/png` 반환 |
+| 404 | 파일 미존재 |
 
 ---
 
-##  명함 생성 상태 정의
+## 작업 상태 정의
 
-| 상태         | 설명    |
-| ---------- | ----- |
-| PENDING    | 생성 대기 |
-| PROCESSING | 생성 중  |
-| COMPLETED  | 생성 완료 |
-| FAILED     | 생성 실패 |
+| 상태 | 설명 |
+|------|------|
+| `pending` | 생성 대기 (큐 진입) |
+| `running` | 생성 중 |
+| `completed` | 생성 완료 |
+| `failed` | 생성 실패 |
+
+## Progress 단계 (`status=running` 시)
+
+| 값 | 설명 |
+|----|------|
+| `planning_layout` | VLM 스타일 분석 + SDXL 배경 이미지 생성 중 |
+| `rendering_text` | 배경 분석 후 텍스트 오버레이 렌더링 중 |
+
+---
+
+## 공통 Error Responses
+
+| 상태 코드 | 설명 |
+|-----------|------|
+| 400 | 잘못된 요청 (필수 필드 누락 등) |
+| 404 | 리소스 미존재 |
+| 500 | 서버 내부 오류 |
+| 504 | 외부 AI 모델 타임아웃 |
 
 ---
