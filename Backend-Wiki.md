@@ -177,7 +177,11 @@ Release: v1.0.0  → 정식 릴리즈
 <br />
 
 ## 트러블 슈팅
-- [1. 트러블 슈팅 제목](링크)
+- [S3 이미지 주소 지정 문제](https://github.com/100-hours-a-week/18-team-18TEAM-wiki/issues/224)
+- [redirectURI mismatch 문제](https://github.com/100-hours-a-week/18-team-18TEAM-wiki/issues/229)
+- [로그인 인증 불가 문제](https://github.com/100-hours-a-week/18-team-18TEAM-wiki/issues/249)
+- [리프레시 재발행 문제](https://github.com/100-hours-a-week/18-team-18TEAM-wiki/issues/257)
+- [동일 명함 2번 수집 및 삭제 불가 문제](https://github.com/100-hours-a-week/18-team-18TEAM-wiki/issues/320)
 
 <br />
 
